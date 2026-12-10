@@ -1,6 +1,7 @@
 'use client'
 
 import useAudioStore from '@/features/audio/AudioStore'
+import { playCoverMusic } from '@/features/audio/CoverMusic'
 import { prepareCreditsMusic, startCreditsMusic } from '@/features/audio/CreditsMusic'
 import type { PlayerProfile } from '@/features/saves/profileSaves'
 import SaveMenu from '@/features/saves/SaveMenu'
@@ -16,6 +17,7 @@ import cover from './MainTitleOverlay.module.css'
 import NierCoverScene from './NierCoverScene'
 
 const AnimatedDiv = animated('div')
+const exitDurationMs = 450
 type Mode = 'new' | 'load'
 
 export default function MainTitleOverlay() {
@@ -30,6 +32,11 @@ export default function MainTitleOverlay() {
   }))
 
   useEffect(() => {
+    const stop = playCoverMusic(exitDurationMs / 1000)
+    return () => stop?.(starting.current)
+  }, [])
+
+  useEffect(() => {
     let enabled = tier > 2
     try {
       const saved = localStorage.getItem('gpu_setting_post_effects')
@@ -41,6 +48,8 @@ export default function MainTitleOverlay() {
 
   function open(item: Mode) {
     if (starting.current) return
+    // Decode the next score while the player names or selects a save.
+    if (typeof AudioContext !== 'undefined') prepareCreditsMusic()
     useAudioStore.getState().play('buttonClick')
     setSelected(item)
     setMode(item)
@@ -80,7 +89,7 @@ export default function MainTitleOverlay() {
     prepareCreditsMusic()
     useAudioStore.getState().play('buttonClick')
     api.start({
-      to: { mainTitle: 0 }, config: { duration: 450 }, onRest: () => {
+      to: { mainTitle: 0 }, config: { duration: exitDurationMs }, onRest: () => {
         const overlay = useOverlayStore.getState()
         systemInfoStore.getState().updateSystemInfo({ mainOverlayShowed: true })
         if (resume) { startCreditsMusic(); startShooting() }

@@ -1,5 +1,6 @@
 import useAudioStore from '@/features/audio/AudioStore'
 import { stopCreditsMusic } from '@/features/audio/CreditsMusic'
+import { setCustomMusicActive } from '@/features/audio/gameAudio'
 import { EnemyData } from '@/features/combat/enemies/waves/EnemyData'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { useNotificationStore } from '@/game/state/NotificationStore'
@@ -26,6 +27,7 @@ export default function CustomLevaPanel() {
   }, [])
 
   function onFileChange(file: File) {
+    setCustomMusicActive(Boolean(file))
     if (!file) {
       // 如果 file 为 null 或 undefined，进入移除逻辑
       removeSoundByType('music')

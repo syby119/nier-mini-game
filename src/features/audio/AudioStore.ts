@@ -1,6 +1,7 @@
 import { Howl } from 'howler'
 import { create } from 'zustand'
-import { setCreditsDialogueLevel, setCreditsVolume } from './CreditsMusic'
+import { setCreditsDialogueLevel } from './CreditsMusic'
+import { setMusicVolume } from './gameAudio'
 
 type SoundPool = { pool: Howl[]; index: number; volume: number; type?: string }
 
@@ -135,7 +136,7 @@ const useAudioStore = create<AudioStore>((set, get) => ({
   // 设置所有音效音量
   setAllVolume: (volume: number) => {
     set({ initVolume: volume })
-    setCreditsVolume(volume)
+    setMusicVolume(volume)
     Object.values(get().sounds).forEach((soundPool) => {
       soundPool.volume = volume
       applyPoolVolume(soundPool)

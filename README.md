@@ -96,4 +96,6 @@ pnpm build
 
 部分音效取自 Mugen87 的 NieR 项目，Pod 的日语对白取自玩家整理的原作录音。[Mugen87/nier](https://github.com/Mugen87/nier) · [日语音频档案](https://steamcommunity.com/groups/nierMnM/discussions/2/135512625246228407/?ctp=4)
 
+花海封面和选档界面播放冈部启一的《遺サレタ場所／斜光》（Quiet，无人声），采用 Mr. Cowbrown 整理的循环音源。[官方曲目表](https://www.jp.square-enix.com/music/sem/page/nier/automata/) · [循环音源](https://smashcustommusic.net/song/109411)
+
 项目代码采用 [MIT 许可证](LICENSE)。

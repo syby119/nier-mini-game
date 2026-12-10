@@ -1,5 +1,5 @@
 import useAudioStore, { setMusicDucking } from './AudioStore'
-import { getGameAudioContext, rampGain } from './CreditsMusic'
+import { getGameAudioContext, rampGain } from './gameAudio'
 import type { PodLanguage } from './podLanguage'
 
 const duckingVoices = new Set<HTMLAudioElement>()

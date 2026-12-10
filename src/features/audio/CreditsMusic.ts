@@ -1,4 +1,5 @@
 import { bar, beat, choirEntry, choirLoop, loadRecording, soloLoop, wrap, type Loop, type Score } from './creditsScore'
+import { createMusicLoop, getGameAudioContext, getMusicBus, rampGain } from './gameAudio'
 
 type Arrangement = 'solo' | 'refrain' | 'choir'
 
@@ -15,26 +16,24 @@ type Playback = {
   joined?: boolean
 }
 
-let context: AudioContext | undefined
 let recording: Score | undefined
 let loading = false
 let playback: Playback | undefined
-let volume = .3
 let dialogueLevel = 1
-let musicBus: GainNode | undefined
 const dialogueFaders = new Set<GainNode>()
+let releasePreviousMusic: (() => void) | undefined
 
-export function getGameAudioContext() {
-  return context ??= new AudioContext()
-}
-
-export function rampGain(node: GainNode, level: number, seconds: number) {
-  const now = node.context.currentTime
-  const gain = node.gain
-  const current = gain.value
-  gain.cancelScheduledValues(now)
-  gain.setValueAtTime(current, now)
-  gain.linearRampToValueAtTime(level, now + seconds)
+export function handOffToCredits(release: () => void) {
+  releasePreviousMusic?.()
+  if (playback?.sources.size) { release(); return }
+  // A slow or failed music request must not leave the menu theme playing in battle.
+  const finish = () => {
+    window.clearTimeout(timeout)
+    releasePreviousMusic = undefined
+    release()
+  }
+  const timeout = window.setTimeout(finish, 2000)
+  releasePreviousMusic = finish
 }
 
 export function setCreditsDialogueLevel(level: number, seconds: number) {
@@ -54,11 +53,7 @@ function disconnectOutput(run: Playback) {
 function playLoop(run: Playback, buffer: AudioBuffer, loop: Loop, offset: number, when: number, level: number,
   destination: GainNode = run.output): Voice {
   const audio = run.output.context
-  const source = audio.createBufferSource()
-  source.buffer = buffer
-  source.loop = true
-  source.loopStart = Math.round(loop.start * buffer.sampleRate) / buffer.sampleRate
-  source.loopEnd = Math.round(loop.end * buffer.sampleRate) / buffer.sampleRate
+  const source = createMusicLoop(audio, buffer, loop)
   const gain = audio.createGain()
   gain.gain.value = level
   source.connect(gain).connect(destination)
@@ -71,6 +66,7 @@ function playLoop(run: Playback, buffer: AudioBuffer, loop: Loop, offset: number
     if (run.sources.size === 0) disconnectOutput(run)
   }
   source.start(when, offset)
+  releasePreviousMusic?.()
   return { source, gain, startedAt: when }
 }
 
@@ -128,10 +124,11 @@ function enterRefrain(run: Playback, score: Score, cue: RefrainCue) {
 
 function syncPlayback() {
   const run = playback
-  if (!context || context.state !== 'running' || !recording) return
+  const audio = getGameAudioContext()
+  if (audio.state !== 'running' || !recording) return
   removeUnlockListeners()
   if (!run) return
-  const now = context.currentTime
+  const now = audio.currentTime
   if (!run.solo && !run.refrain && run.arrangement !== 'choir') {
     run.solo = playLoop(run, recording.music, soloLoop, run.offset, now, 1)
   }
@@ -175,15 +172,10 @@ export function prepareCreditsMusic() {
 function requestMusic(arrangement: Arrangement, offset = 0) {
   const audio = getGameAudioContext()
   if (!playback) {
-    if (!musicBus) {
-      musicBus = audio.createGain()
-      musicBus.gain.value = volume
-      musicBus.connect(audio.destination)
-    }
     const output = audio.createGain()
     const dialogue = audio.createGain()
     dialogue.gain.value = dialogueLevel
-    output.connect(dialogue).connect(musicBus)
+    output.connect(dialogue).connect(getMusicBus())
     dialogueFaders.add(dialogue)
     playback = { output, dialogue, sources: new Set(), arrangement, offset }
   } else if (arrangement === 'choir' || (arrangement === 'refrain' && playback.arrangement === 'solo')) {
@@ -199,6 +191,7 @@ export function joinCreditsChoir() { requestMusic('choir') }
 export function stopCreditsMusic(duration = .65) {
   const run = playback
   playback = undefined
+  releasePreviousMusic?.()
   removeUnlockListeners()
   if (!run) return
   const now = run.output.context.currentTime
@@ -212,9 +205,4 @@ export function stopCreditsMusic(duration = .65) {
   run.output.gain.setValueCurveAtTime(release, now, duration)
   run.sources.forEach(source => source.stop(end))
   if (!run.sources.size) disconnectOutput(run)
-}
-
-export function setCreditsVolume(next: number) {
-  volume = next
-  if (musicBus) rampGain(musicBus, next, .025)
 }

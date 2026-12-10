@@ -1,3 +1,5 @@
+import { loadMusicBuffer } from './gameAudio'
+
 export const beat = 60 / 74
 export const bar = 4 * beat
 
@@ -29,16 +31,10 @@ function blendLoopTail(buffer: AudioBuffer, loop: Loop) {
   }
 }
 
-async function loadAudio(audio: AudioContext, file: string) {
-  const response = await fetch('/nier/sound/music/' + file)
-  if (!response.ok) throw new Error(`Credits music: HTTP ${response.status}`)
-  return audio.decodeAudioData(await response.arrayBuffer())
-}
-
 export async function loadRecording(audio: AudioContext): Promise<Score> {
   const [music, layer] = await Promise.all([
-    loadAudio(audio, 'ending-e-credits.mp3'),
-    loadAudio(audio, 'ending-e-choir-layer.ogg').catch(error => {
+    loadMusicBuffer(audio, 'ending-e-credits.mp3'),
+    loadMusicBuffer(audio, 'ending-e-choir-layer.ogg').catch(error => {
       console.warn('Could not load the choir layer', error)
       return undefined
     }),
