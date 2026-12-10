@@ -1,71 +1,73 @@
 import { loadMusicBuffer } from './gameAudio'
 
 export const beat = 60 / 74
-export const bar = 4 * beat
+const bar = 4 * beat
+export const refrainLength = 8 * bar
 
-// Cues in ending-e-credits.mp3, aligned to the downbeat in the finale recording.
+// The solo sings this eight-bar refrain once before the next verse. The choir
+// recording opens on the same melody and repeats it three times.
 const choirDownbeat = 188.73
 export const soloLoop = { start: choirDownbeat - 33 * bar, end: choirDownbeat }
-export const choirLoop = { start: choirDownbeat, end: choirDownbeat + 24 * bar }
-export const choirEntry = choirDownbeat + 16 * bar
-export type Loop = typeof soloLoop
-export type Score = { music: AudioBuffer, voices?: AudioBuffer }
+const choirEnd = choirDownbeat + 3 * refrainLength
+export const choirEntry = 2 * refrainLength // Offset within the choir recording.
 
-export function wrap(position: number, loop: Loop) {
-  const length = loop.end - loop.start
-  return loop.start + ((position - loop.start) % length + length) % length
-}
+export type ScorePart = { buffer: AudioBuffer, loop: { start: number, end: number } }
+export type Score = { solo: ScorePart, backing: ScorePart, voices?: ScorePart }
 
-function blendLoopTail(buffer: AudioBuffer, loop: Loop) {
-  const start = Math.round(loop.start * buffer.sampleRate)
-  const end = Math.round(loop.end * buffer.sampleRate)
-  const count = Math.round(.08 * buffer.sampleRate)
-  // Blend into the audio immediately BEFORE the incoming beat to keep the full loop length.
+function loopPart(audio: AudioContext, master: AudioBuffer, first: number, start: number, end: number): ScorePart {
+  const rate = master.sampleRate
+  const overlap = Math.round(.08 * rate)
+  const length = end - first
+  const buffer = audio.createBuffer(master.numberOfChannels, length + overlap, rate)
+  // Finish the outgoing phrase in full. Both takes play the same downbeat after
+  // the boundary. Blend those attacks, then wrap past the attack already heard.
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const original = master.getChannelData(ch)
     const samples = buffer.getChannelData(ch)
-    for (let i = 0; i < count; i++) {
-      const mix = (1 - Math.cos(Math.PI * i / (count - 1))) / 2
-      const tail = end - count + i
-      samples[tail] += mix * (samples[start - count + i] - samples[tail])
+    samples.set(original.subarray(first, end + overlap))
+    for (let i = 0; i < overlap; i++) {
+      const mix = (1 - Math.cos(Math.PI * i / (overlap - 1))) / 2
+      samples[length + i] += mix * (original[start + i] - samples[length + i])
     }
   }
+  return { buffer, loop: { start: (start - first + overlap) / rate, end: buffer.duration } }
 }
 
 export async function loadRecording(audio: AudioContext): Promise<Score> {
-  const [music, layer] = await Promise.all([
+  const [master, layer] = await Promise.all([
     loadMusicBuffer(audio, 'ending-e-credits.mp3'),
     loadMusicBuffer(audio, 'ending-e-choir-layer.ogg').catch(error => {
       console.warn('Could not load the choir layer', error)
       return undefined
     }),
   ])
-  // The choir's incoming pre-roll shares the solo tail. Read it before editing that tail.
-  blendLoopTail(music, choirLoop)
-  blendLoopTail(music, soloLoop)
-  if (!layer) return { music }
+  const rate = master.sampleRate
+  const first = Math.round(choirDownbeat * rate)
+  const end = Math.round(choirEnd * rate)
+  const solo = loopPart(audio, master, 0, Math.round(soloLoop.start * rate), first)
+  const backing = loopPart(audio, master, first, first, end)
+  if (!layer) return { solo, backing }
 
-  const start = Math.round(choirLoop.start * music.sampleRate)
-  const length = Math.round(choirLoop.end * music.sampleRate) - start
-  // Resampling the two files separately can differ by one frame. Both loops must have the same period.
+  const length = end - first
+  // Separate decodes can differ by one frame. The backing and voices must repeat together.
   let voices = layer
   if (voices.length !== length) {
-    voices = audio.createBuffer(layer.numberOfChannels, length, music.sampleRate)
+    voices = audio.createBuffer(layer.numberOfChannels, length, rate)
     for (let ch = 0; ch < layer.numberOfChannels; ch++) {
       voices.copyToChannel(layer.getChannelData(ch).subarray(0, length), ch)
     }
   }
-  const edge = Math.round(.012 * music.sampleRate)
-  for (let ch = 0; ch < music.numberOfChannels; ch++) {
-    const backing = music.getChannelData(ch)
+  const edge = Math.round(.012 * rate)
+  for (let ch = 0; ch < master.numberOfChannels; ch++) {
+    const music = backing.buffer.getChannelData(ch)
     const ensemble = voices.getChannelData(ch)
-    // The isolated voices have no pre-roll. Give the seam to the continuous master so it
-    // stays smooth at every choir level. The two layers still sum to the original mix.
     for (let i = 0; i < edge; i++) {
       const gain = (1 - Math.cos(Math.PI * i / (edge - 1))) / 2
       ensemble[i] *= gain
       ensemble[length - 1 - i] *= gain
     }
-    for (let i = 0; i < length; i++) backing[start + i] -= ensemble[i]
+    // The extra attack at the end plays with the first frames of the vocal loop.
+    for (let i = 0; i < music.length; i++) music[i] -= ensemble[i < length ? i : i - length]
   }
-  return { music, voices }
+  return { solo, backing, voices: { buffer: voices, loop: { start: 0, end: length / rate } } }
 }

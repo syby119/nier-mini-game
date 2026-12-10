@@ -1,10 +1,12 @@
-import { bar, beat, choirEntry, choirLoop, loadRecording, soloLoop, wrap, type Loop, type Score } from './creditsScore'
+import { beat, choirEntry, loadRecording, refrainLength, soloLoop, type Score, type ScorePart } from './creditsScore'
 import { createMusicLoop, getGameAudioContext, getMusicBus, rampGain } from './gameAudio'
 
 type Arrangement = 'solo' | 'refrain' | 'choir'
 
 type Voice = { source: AudioBufferSourceNode, gain: GainNode, startedAt: number }
-type RefrainCue = { when: number, offset: number, blend: number }
+// Cue positions use decoded sample frames so the two layers share a musical clock.
+type Cue = { at: number, offset: number }
+type RefrainCue = { backing: Cue, voices: Cue, overlap: number }
 type Playback = {
   output: GainNode
   dialogue: GainNode
@@ -12,7 +14,7 @@ type Playback = {
   arrangement: Arrangement
   offset: number
   solo?: Voice
-  refrain?: { backing: Voice, voices?: Voice }
+  refrain?: { voices?: Voice }
   joined?: boolean
 }
 
@@ -22,6 +24,13 @@ let playback: Playback | undefined
 let dialogueLevel = 1
 const dialogueFaders = new Set<GainNode>()
 let releasePreviousMusic: (() => void) | undefined
+
+// The two takes share the held note before the pickup into the next refrain.
+const fadeIn = Float32Array.from({ length: 65 }, (_, i) => {
+  const mix = i / 64
+  return (Math.sqrt(mix) + mix) / 2
+})
+const fadeOut = fadeIn.slice().reverse()
 
 export function handOffToCredits(release: () => void) {
   releasePreviousMusic?.()
@@ -50,13 +59,12 @@ function disconnectOutput(run: Playback) {
   dialogueFaders.delete(run.dialogue)
 }
 
-function playLoop(run: Playback, buffer: AudioBuffer, loop: Loop, offset: number, when: number, level: number,
-  destination: GainNode = run.output): Voice {
+function playLoop(run: Playback, part: ScorePart, offset: number, when: number, level: number): Voice {
   const audio = run.output.context
-  const source = createMusicLoop(audio, buffer, loop)
+  const source = createMusicLoop(audio, part.buffer, part.loop)
   const gain = audio.createGain()
   gain.gain.value = level
-  source.connect(gain).connect(destination)
+  source.connect(gain).connect(run.output)
   run.sources.add(source)
   source.onended = () => {
     source.disconnect()
@@ -70,56 +78,57 @@ function playLoop(run: Playback, buffer: AudioBuffer, loop: Loop, offset: number
   return { source, gain, startedAt: when }
 }
 
-function refrainCue(run: Playback, now: number): RefrainCue {
-  const solo = run.solo
-  if (!solo) return { when: now, offset: choirEntry, blend: 0 }
-
-  const earliest = now + .02
-  const elapsed = run.offset + earliest - solo.startedAt
-  const loop = { start: solo.source.loopStart, end: solo.source.loopEnd }
-  const position = elapsed < loop.end ? elapsed : wrap(elapsed, loop)
-  const downbeat = position < loop.start ? loop.start : loop.end
-  const natural = { when: earliest + downbeat - position, offset: choirEntry, blend: bar }
-  // A retry arms the next complete refrain. The solo keeps its own melody up to that downbeat.
-  if (run.arrangement !== 'choir' || downbeat - position <= 2 * beat) return natural
-
-  const inRefrain = position - loop.start
-  if (inRefrain >= 0 && inRefrain < 8 * bar - beat) {
-    return { when: earliest, offset: choirEntry + inRefrain, blend: Math.min(bar, 8 * bar - inRefrain) }
+function refrainCue(run: Playback, now: number, rate: number): RefrainCue {
+  const entry = Math.round(choirEntry * rate)
+  const earliest = Math.ceil((now + .02) * rate)
+  if (!run.solo) {
+    const cue = { at: earliest, offset: entry }
+    return { backing: cue, voices: cue, overlap: 0 }
   }
-  // An early rescue can use the pickup after the current vocal line. Enter on the first
-  // words of the recorded refrain even when the player accepted halfway through a verse.
-  const line = 2 * bar
-  const pickup = downbeat + Math.ceil((position + beat - downbeat) / line) * line - beat
-  return { when: earliest + pickup - position, offset: choirEntry - beat, blend: 2 * beat }
+
+  const start = Math.round(soloLoop.start * rate)
+  const end = Math.round(soloLoop.end * rate)
+  const elapsed = Math.round(run.offset * rate) + earliest - Math.round(run.solo.startedAt * rate)
+  const position = elapsed < end ? elapsed : start + (elapsed - end) % (end - start)
+  const length = Math.round(refrainLength * rate)
+  const overlap = Math.round(beat * rate)
+  const pickup = 2 * overlap
+  const handoff = start + length - pickup - overlap
+
+  if (position > handoff) {
+    // Once the two takes diverge, let the verse lead into the choir on the master.
+    const cue = { at: earliest + end - position, offset: 0 }
+    return { backing: cue, voices: cue, overlap: 0 }
+  }
+
+  // During the first refrain, add the ensemble over the continuing solo take.
+  // Hand the backing over on the shared note so the incoming take plays its entire pickup.
+  const phraseStart = earliest + start - position
+  const voicesAt = Math.max(earliest, phraseStart)
+  return {
+    voices: { at: voicesAt, offset: entry - length + voicesAt - phraseStart },
+    backing: { at: earliest + handoff - position, offset: entry - pickup - overlap },
+    overlap,
+  }
 }
 
-function enterRefrain(run: Playback, score: Score, cue: RefrainCue) {
-  const { offset, blend } = cue
-  const rate = score.music.sampleRate
-  const when = Math.round(cue.when * rate) / rate
-  const solo = run.solo
-  if (run.refrain) {
-    // Early acceptance can replace a future cue. Both of these sources are still silent.
-    run.refrain.backing.source.stop()
-    run.refrain.voices?.source.stop()
-    solo?.gain.gain.cancelScheduledValues(run.output.context.currentTime)
+function enterRefrain(run: Playback, score: Score, now: number) {
+  const rate = score.solo.buffer.sampleRate
+  const cue = refrainCue(run, now, rate)
+  const when = cue.backing.at / rate
+  const overlap = cue.overlap / rate
+  const backing = playLoop(run, score.backing, cue.backing.offset / rate, when, overlap ? 0 : 1)
+  if (run.solo) {
+    if (overlap) {
+      backing.gain.gain.setValueCurveAtTime(fadeIn, when, overlap)
+      run.solo.gain.gain.setValueCurveAtTime(fadeOut, when, overlap)
+    } else {
+      run.solo.gain.gain.setValueAtTime(0, when)
+    }
+    run.solo.source.stop((cue.backing.at + cue.overlap) / rate)
   }
-  const start = Math.round(choirLoop.start * rate)
-  const length = Math.round(choirLoop.end * rate) - start
-  const frame = (Math.round(offset * rate) - start) % length
-  const backing = playLoop(run, score.music, choirLoop, (start + frame) / rate, when, solo ? 0 : 1)
-  if (solo) {
-    const end = when + blend
-    backing.gain.gain.setValueAtTime(0, when)
-    backing.gain.gain.linearRampToValueAtTime(1, end)
-    solo.gain.gain.setValueAtTime(1, when)
-    solo.gain.gain.linearRampToValueAtTime(0, end)
-    solo.source.stop(end)
-  }
-  const voices = score.voices && playLoop(run, score.voices, { start: 0, end: length / rate },
-    frame / rate, when, 0, backing.gain)
-  run.refrain = { backing, voices }
+  const voices = score.voices && playLoop(run, score.voices, cue.voices.offset / rate, cue.voices.at / rate, 0)
+  return { voices }
 }
 
 function syncPlayback() {
@@ -130,19 +139,17 @@ function syncPlayback() {
   if (!run) return
   const now = audio.currentTime
   if (!run.solo && !run.refrain && run.arrangement !== 'choir') {
-    run.solo = playLoop(run, recording.music, soloLoop, run.offset, now, 1)
+    run.solo = playLoop(run, recording.solo, run.offset, now, 1)
   }
   if (run.arrangement === 'solo' || run.joined || (run.arrangement === 'refrain' && !recording.voices)) return
-  const scheduled = run.refrain?.backing.startedAt
-  if (scheduled === undefined || (run.arrangement === 'choir' && scheduled > now)) {
-    const cue = refrainCue(run, now)
-    if (scheduled === undefined || cue.when < scheduled - .02) enterRefrain(run, recording, cue)
-  }
-  if (run.arrangement === 'choir' && run.refrain) {
-    const start = Math.max(now, run.refrain.backing.startedAt)
-    const gain = run.refrain.voices?.gain.gain
-    gain?.setValueAtTime(0, start)
-    gain?.linearRampToValueAtTime(1, start + 1)
+  run.refrain ??= enterRefrain(run, recording, now)
+  if (run.arrangement === 'choir') {
+    const voices = run.refrain.voices
+    if (voices) {
+      const start = Math.max(now, voices.startedAt)
+      voices.gain.gain.setValueAtTime(0, start)
+      voices.gain.gain.linearRampToValueAtTime(1, start + 1)
+    }
     run.joined = true
   }
 }
