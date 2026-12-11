@@ -28,8 +28,11 @@ const rides: Readonly<Partial<Record<number, readonly WordRide[]>>> = {
     [1.66, 2.22, 3.5], [2.24, 2.48, 6.5], [2.49, 2.67, 1.5],
   ],
   30: [[2.77, 3.07, 4]],
-  // それでも trails off into a long pause before the louder 彼ら.
-  31: [[.39, .69, 4], [1.95, 2.28, -2.5], [2.87, 3.16, 3], [3.40, 3.61, 5]],
+  // それでも trails off into a long pause before 彼ら. Lift the soft consonant at 2.5 s into the next vowel.
+  31: [
+    [.39, .69, 4], [1.95, 2.28, -2.5], [2.42, 2.58, 4.5],
+    [2.87, 3.16, 3], [3.40, 3.61, 5],
+  ],
   32: [[2.55, 2.75, 2.5]],
   42: [[1.08, 1.27, 3.5]],
   44: [[3.52, 3.71, 3]],
