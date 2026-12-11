@@ -98,52 +98,50 @@
   width: 100%;
   color: #b8b7b0;
   text-align: center;
-  font-size: calc(9.5 * var(--unit));
+  font-size: calc(8.8 * var(--unit));
   font-weight: 400;
   letter-spacing: .12em;
   white-space: nowrap;
 }
 
-.staff {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: calc(29 * var(--unit));
-  padding-top: calc(29 * var(--unit));
-}
-
 .department {
+  position: absolute;
+  width: 100%;
   display: flex;
   flex-direction: column-reverse;
 }
 
 .department h2, .row, .center {
   margin: 0;
-  line-height: calc(19 * var(--unit));
+  line-height: var(--credit-line);
 }
 
 .department h2 {
   font: inherit;
-  line-height: calc(19 * var(--unit));
+  line-height: var(--credit-line);
 }
 
 .department h2:not(:last-child) {
-  margin-top: calc(6 * var(--unit));
+  margin-top: var(--heading-gap);
 }
 
 .row {
   display: grid;
-  grid-template-columns: calc(50% - 12 * var(--unit)) 1fr;
-  gap: calc(20 * var(--unit));
+  grid-template-columns: calc(50% - 9.5 * var(--unit)) 1fr;
+  gap: calc(19 * var(--unit));
+}
+
+.row > :first-child {
+  justify-self: end;
+}
+
+.row > :last-child {
+  justify-self: start;
 }
 
 .row small {
-  justify-self: end;
   font-size: .6em;
   letter-spacing: .06em;
-}
-
-.row span {
-  justify-self: start;
 }
 
 .opening[data-opening="declined"] {

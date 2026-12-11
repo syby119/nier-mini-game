@@ -12,7 +12,7 @@ function measureLabels(strip: HTMLElement, ctx: CanvasRenderingContext2D, geomet
   const baselines = new Map<string, number>()
   const labels: Label[] = []
   const rows = new Map<HTMLElement, { left: number, right: number, top: number, bottom: number }>()
-  for (const label of Array.from(strip.querySelectorAll<HTMLElement>('h2, section > div:not(:has(small)), small, small + span'))) {
+  for (const label of Array.from(strip.querySelectorAll<HTMLElement>('[data-credit-label]'))) {
     const text = label.textContent
     if (!text) continue
     const css = getComputedStyle(label)

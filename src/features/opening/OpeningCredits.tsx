@@ -1,72 +1,38 @@
-import { englishAdditional, englishCast, japaneseEnsemble, japaneseLeads, type VoiceCredit } from '@/features/credits/VoiceCredits'
-import { useLayoutEffect, useRef } from 'react'
+import { staffRoll } from '@/features/credits/openingStaffRoll'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import CreditInterference, { type CreditMotion } from './CreditInterference'
 import styles from './OpeningCredits.module.css'
 
-type Staff = string | [role: string, name: string]
-
-function voiceStaff(credits: VoiceCredit[]): Staff[] {
-  return credits.map(([, role, performer]) => [role, performer])
-}
-
-const sections: [heading: string, staff: Staff[]][] = [
-  ['DIRECTOR', ['YOKO TARO']],
-  ['Japanese Voices', voiceStaff([...japaneseLeads, ...japaneseEnsemble])],
-  ['English Voices', voiceStaff([...englishCast, ...englishAdditional])],
-  ['PlatinumGames Inc.', []],
-  ['EXECUTIVE PRODUCER', ['Atsushi Inaba']],
-  ['PRODUCER', ['Eijiro Nishimura']],
-  ['GAME DESIGN', [
-    ['Senior Game Designer', 'Takahisa Taura'], ['Lead Game Designer', 'Isao Negishi'],
-    ['Game Designer', 'Mari Fujita'], ['Game Designer', 'Shohei Takada'], ['Game Designer', 'Kazuhide Kawamura'],
-    ['Game Designer', 'Maho Miyata'],
-  ]],
-  ['CONCEPT ART', [
-    ['Environment Concept Artist', 'Kazuma Koda'], ['Enemy and Environment Concept Artist', 'Yuki Suda'],
-    ['Costume Illustrator', 'Tomoko Nishii'], ['Weapon Concept Artist', 'Yonghee Cho'],
-  ]],
-  ['CHARACTER MODELING', [
-    ['Lead Character Modeler', 'Kazunori Tazaki'], ['Character Modeler', 'Hito Matsudaira'],
-    ['Character Modeler', 'Yoshikaze Matsushita'], ['Character Modeler', 'Eiji Funahashi'],
-  ]],
-  ['ENVIRONMENT', [
-    ['Lead Environment Artist', 'Yasuyuki Kaji'], ['Lighting Artist', 'Shohei Kameoka'],
-    ['Environment Artist', 'Junpei Mashiba'], ['Environment Artist', 'Kana Yamamoto'], ['Environment Artist', 'Namie Higa'],
-    ['Environment Artist', 'Naoya Yokoyama'], ['Environment Artist', 'Tatsuya Ohigashi'],
-  ]],
-  ['ANIMATION', [['Lead Animator', 'Takayuki Muranaka']]],
-  ['VISUAL EFFECTS', [['Lead VFX Artist', 'Shion Nakajima'], ['VFX Artist', 'Naoki Tsuta'], ['VFX Artist', 'Koji Tanaka'], ['VFX Artist', 'Takuo Yamamoto']]],
-  ['UI DESIGN', [['Lead UI Artist / Machine Concept Artist', 'Hisayoshi Kijima'], ['UI Artist', 'Kenta Okura']]],
-  ['PROGRAMMING', [
-    ['Lead Programmer', 'Ryo Onishi'], ['Programmer', 'Takashi Wagatsuma'], ['Programmer', 'Kazunori Inoue'],
-    ['Programmer', 'Shuhei Rokumoto'], ['Programmer', 'Shuichiro Chiboshi'], ['Programmer', 'Takenobu Okabe'],
-    ['Programmer', 'Shoichi Hirakawa'], ['Programmer', 'Yicheng Xiao'],
-  ]],
-]
-
-// Layout distances are in the 640 × 360 reference frame.
-const rollHeight = sections.reduce((height, [, staff]) =>
-  height + 29 + 19 * (1 + staff.length) + (staff.length ? 6 : 0), 0)
-const rollDelay = 18500
-const rollSpeed = 48.3
-// The data check holds the last programmer at the top edge of the shot.
-const endInset = 40
+// Distances use the recording's 640 × 360 layout. At 1280 × 720 the roll moves 96 px/s.
+const rollDelay = 18650
+const rollSpeed = 48.055
+const lineHeight = 18.79
+const headingAdvance = 25
+const lastSection = staffRoll[staffRoll.length - 1]
+const lastRowOffset = lastSection.offset + (lastSection.rows.length ? headingAdvance + (lastSection.rows.length - 1) * lineHeight : 0)
+const stripHeight = lastRowOffset + lineHeight
+// The clip cuts with Yosuke Matsuda about 78% of the way down the frame.
+const travelDistance = lastRowOffset + lineHeight / 2 + 280
+const stripStyle = {
+  height: `calc(${stripHeight} * var(--unit))`,
+  '--credit-line': `calc(${lineHeight} * var(--unit))`,
+  '--heading-gap': `calc(${headingAdvance - lineHeight} * var(--unit))`,
+} as CSSProperties
 
 function StaffList() {
-  return <div className={styles.staff}>
-    {sections.map(([heading, staff]) => (
-      <section className={styles.department} key={heading}>
-        <h2>{heading}</h2>
-        {staff.map(person => {
-          if (typeof person === 'string') return <div className={styles.center} key={person}>{person}</div>
-          const [role, name] = person
-          return <div className={styles.row} key={name}>
-            <small>{role}</small><span>{name}</span>
-          </div>
-        })}
-      </section>
-    ))}
-  </div>
+  return staffRoll.map(({ heading, offset, rows, namePairs }) => (
+    <section key={offset} className={styles.department} style={{ bottom: `calc(${offset} * var(--unit))` }}>
+      <h2 data-credit-label>{heading}</h2>
+      {rows.map((row, index) => {
+        if (typeof row === 'string') return <div key={index} className={styles.center} data-credit-label>{row}</div>
+        const [left, right] = row
+        return <div className={styles.row} key={index}>
+          {namePairs ? <span data-credit-label>{left}</span> : <small data-credit-label>{left}</small>}
+          <span data-credit-label>{right}</span>
+        </div>
+      })}
+    </section>
+  ))
 }
 
 export default function OpeningCredits({ motion }: { motion: CreditMotion }) {
@@ -76,8 +42,8 @@ export default function OpeningCredits({ motion }: { motion: CreditMotion }) {
   useLayoutEffect(() => {
     const animation = strip.current!.animate([
       { transform: 'translateY(0)' },
-      { transform: `translateY(calc(100% - ${endInset} * var(--unit)))` },
-    ], { delay: rollDelay, duration: (rollHeight - endInset) / rollSpeed * 1000, fill: 'both' })
+      { transform: `translateY(calc(${travelDistance} * var(--unit)))` },
+    ], { delay: rollDelay, duration: travelDistance / rollSpeed * 1000, fill: 'both' })
     travel.current = animation
     return () => animation.cancel()
   }, [])
@@ -85,15 +51,15 @@ export default function OpeningCredits({ motion }: { motion: CreditMotion }) {
   useLayoutEffect(() => {
     const animation = travel.current!
     if (motion === 'hold') animation.pause()
-    if (motion === 'rewind' && Number(animation.currentTime) > rollDelay &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // In the recording the very same rows go back up at 64–65 px per 30 fps frame.
-      animation.playbackRate = -40
+    const elapsed = Number(animation.currentTime) - rollDelay
+    if (motion === 'rewind' && elapsed > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // A late answer still rewinds the same roll within the recorded sound cue.
+      animation.playbackRate = -Math.max(40, elapsed / 1600)
       animation.play()
     }
   }, [motion])
 
   return <CreditInterference motion={motion} strip={strip} travel={travel} rollDelay={rollDelay}>
-    <div className={styles.roll} ref={strip}><StaffList /></div>
+    <div className={styles.roll} style={stripStyle} ref={strip}><StaffList /></div>
   </CreditInterference>
 }

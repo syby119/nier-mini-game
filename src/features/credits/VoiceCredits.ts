@@ -1,5 +1,4 @@
 // Approximate entrances in seconds from each group in the Ending E shooting sequence.
-// The opening staff roll uses the same role and performer spellings.
 export type VoiceCredit = [time: number, role: string, performer: string]
 
 export const japaneseLeads: VoiceCredit[] = [

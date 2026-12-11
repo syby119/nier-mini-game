@@ -23,7 +23,7 @@ Pod 042 和 Pod 153 全程使用日语原声，配繁体中文字幕。
 
 ## 开始游戏
 
-- **「新遊戲」**　输入玩家名创建存档。制作人员名单开始滚动，跟随 Pod 对话做出选择，名单倒放后进入射击。
+- **「新遊戲」**　输入玩家名创建存档。制作人员名单开始滚动。在 Pod 请求中断时等待，可以看完名单。选择同意后，名单会停在当前行，随对话倒放进入射击。
 - **「繼續遊戲」**　选择已有存档，点击「開始射擊」，直接从第一波 `DIRECTOR` 开始新的一局。
 - **战斗中重试**　被击毁后选择继续，会从当前制作名单段落的检查点重新开打。
 
@@ -81,7 +81,7 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 | 要修改的内容 | 代码入口 |
 | --- | --- |
 | 游戏入口、场景与界面组装 | [页面入口](src/app/%5Blocale%5D/page.tsx)、[GameCanvas.tsx](src/game/GameCanvas.tsx)、[GameOverlays.tsx](src/game/GameOverlays.tsx) |
-| 封面、滚动与倒放的制作名单 | [cover/](src/features/cover/)、[opening/](src/features/opening/) |
+| 封面、滚动与倒放的制作名单 | [cover/](src/features/cover/)、[opening/](src/features/opening/)、[完整制作名单](src/features/credits/openingStaffRoll.ts) |
 | 飞机、弹幕、字幕敌人与检查点 | [combat/](src/features/combat/)、[波次配置](src/features/combat/enemies/waves/) |
 | 音乐循环、合唱切换与 Pod 配音 | [audio/](src/features/audio/) |
 | 游玩记录、死亡重试与结局 | [对局生命周期](src/game/battleSession.ts)、[saves/](src/features/saves/)、[rescue/](src/features/rescue/)、[ending/](src/features/ending/) |
