@@ -51,6 +51,8 @@ OpenNext 将 Next.js 页面、地区配音选择和游戏 API 打包到同一个
 
 **本地预览**　在仓库根目录运行 `pnpm preview`，打开终端显示的地址并进入 `/zh-hk`。该命令应用本地数据库迁移、构建游戏，再用 Cloudflare 的运行时启动预览。本地数据位于 `.wrangler/state/`，开发和预览可在同一目录共享。日常改游戏仍可使用支持热更新的 `pnpm dev`。
 
+Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Worker，请在 WSL2 的项目副本里执行 `pnpm install --frozen-lockfile`，让 Wrangler 安装 Linux 运行时。
+
 **首次上线**
 
 1. 运行 `pnpm exec wrangler login` 登录目标 Cloudflare 账号，再运行 `pnpm exec wrangler d1 create nier-community` 创建数据库。已有数据库时可以通过 `pnpm exec wrangler d1 list` 查到它的 UUID。
@@ -87,10 +89,28 @@ OpenNext 将 Next.js 页面、地区配音选择和游戏 API 打包到同一个
 
 ### 社区数据
 
-本地开发默认将排行榜、留言和捐档数据写入服务端的 `.nier-saves/`。要用 MongoDB 验证这些功能，在仓库根目录的 `.env.local` 中填写连接地址，然后重启开发服务。游戏会使用 `nier` 数据库的 `player` 集合。
+排行榜成绩、玩家留言和捐出的存档保存在 D1 的 `player_saves` 表。每个存档用独立 Cookie 关联自己的上传记录。玩家的选档、每局历史和累计统计仍保存在浏览器中，确认捐档时才会上传该局统计。切换到新的域名时，原域名的浏览器存档和 Cookie 无法自动带过去。沿用原域名和 HTTPS 可以保留这两项关联。
 
-```dotenv
-MONGODB_URI=mongodb://127.0.0.1:27017/nier
+`pnpm dev` 和 `pnpm preview` 自动应用本地迁移。可以用下面的命令查看当前数据库的记录数。
+
+```sh
+pnpm exec wrangler d1 execute DB --local --command "SELECT enabled, COUNT(*) FROM player_saves GROUP BY enabled"
+```
+
+**迁移已有社区数据**　旧版本使用服务端的 `.nier-saves/` 目录，或 MongoDB 的 `nier.player` 集合。先备份旧数据。使用 MongoDB 时，用 `mongoexport` 导出这个集合的默认 JSON Lines 文件。以下转换命令按数据来源选一条执行，生成的 SQL 含匿名存档凭据，请留在 Git 忽略的 `.wrangler/` 目录中。
+
+```sh
+pnpm db:convert .nier-saves .wrangler/legacy-saves.sql
+# 或读取 MongoDB 导出文件
+pnpm db:convert /path/to/player.ndjson .wrangler/legacy-saves.sql
+```
+
+先运行 `pnpm db:migrate:local`，再执行 `pnpm exec wrangler d1 execute DB --local --file .wrangler/legacy-saves.sql` 核对记录。正式切换前，暂停旧服务写入，将最终备份转换为新文件 `.wrangler/final-saves.sql`。填写远端数据库 UUID，运行以下命令并核对数量后发布。转换器保留旧凭据、留言、捐档状态和时间戳，重复导入会保留目标库中已有的记录。
+
+```sh
+pnpm db:migrate:remote
+pnpm exec wrangler d1 execute DB --remote --file .wrangler/final-saves.sql
+pnpm exec wrangler d1 execute DB --remote --command "SELECT enabled, COUNT(*) FROM player_saves GROUP BY enabled"
 ```
 
 ### 检查与构建

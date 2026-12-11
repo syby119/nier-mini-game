@@ -37,7 +37,6 @@
     "howler": "^2.2.4",
     "leva": "^0.10.0",
     "leva-file-picker": "^1.2.3",
-    "mongodb": "^6.15.0",
     "next": "15.5.29",
     "next-intl": "^4.0.2",
     "postcss": "8.5.3",
