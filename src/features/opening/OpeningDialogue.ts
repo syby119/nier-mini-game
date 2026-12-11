@@ -11,7 +11,6 @@ const clips: [file: string, durationMs: number][] = [
   ['before_minigame/09_pod042_personal_data_for_units_9s_2b_and_a2_appear_to_be_leaking_out.ogg', 5431],
   ['before_minigame/10_pod153_pod153_to_pod042.ogg', 2025],
   ['before_minigame/11_pod153_follow_project_rules_and_delete_all_personal_data.ogg', 3188],
-  ['before_minigame/12_pod042_ellipsis.ogg', 2103],
   ['before_minigame/13_pod042_pod042_to_pod153.ogg', 2311],
   ['before_minigame/14_pod042_personal_data_deletion_request_denied.ogg', 2343],
   ['before_minigame/15_pod153_pod153_to_pod042.ogg', 1991],
@@ -27,15 +26,14 @@ const clips: [file: string, durationMs: number][] = [
   ['before_minigame/25_pod042_personal_data_deletion_request_denied_initiating_data_salvage.ogg', 4940],
   ['before_minigame/26_pod042_pod153.ogg', 2809],
   ['before_minigame/27_pod042_you_hoped_they_would_survive_as_well_didn_t_you.ogg', 4497],
-  ['before_minigame/28_pod153_ellipsis.ogg', 2103],
   ['before_minigame/29_pod153_we_lack_the_authority_for_such_an_action.ogg', 2871],
   ['before_minigame/30_pod153_the_rules_are_protected_by_low_level_systems_salvaging_data_poses_an_unacceptable_level_of_risk.ogg', 6052],
   ['before_minigame/31_pod153_knowing_that_do_you_still_wish_for_them_to_survive.ogg', 3735],
   ['minigame/32_pod153_the_defense_program_has_initiated_a_purge.ogg', 2876],
 ]
 
-export const openingVoices = clips.map(([file, durationMs]) => ({
-  file,
-  speaker: /\/\d+_pod153_/.test(file) ? 'Pod 153' : 'Pod 042',
-  durationMs,
-}))
+// The original cue number identifies the subtitle even when the sequence skips a recording.
+export const openingVoices = clips.map(([file, durationMs]) => {
+  const [cue, pod] = file.slice(file.lastIndexOf('/') + 1).split('_', 2)
+  return { cue: Number(cue), file, speaker: pod === 'pod153' ? 'Pod 153' : 'Pod 042', durationMs }
+})

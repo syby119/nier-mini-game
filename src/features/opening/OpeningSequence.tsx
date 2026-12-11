@@ -35,7 +35,8 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   const frozen = cue === 'contact' || (typeof cue === 'number' && cue >= 8)
   const inCutscene = scene !== 'battle' && !skipCards
   const rollMusic = scene === 'credits' && !frozen
-  const voice = typeof cue === 'number' ? openingVoices[cue - 1] : undefined
+  const voiceIndex = openingVoices.findIndex(voice => voice.cue === cue)
+  const voice = openingVoices[voiceIndex]
   const question = cue === 'request' || cue === 31
 
   const advance = useCallback(() => {
@@ -43,10 +44,10 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
       if (current !== cue) return current
       if (current === 4) return 'silence'
       if (current === 7) return 'request'
-      if (typeof current === 'number' && current < 31) return current + 1
+      if (typeof current === 'number' && current < 31) return openingVoices[voiceIndex + 1]?.cue ?? current
       return current
     })
-  }, [cue])
+  }, [cue, voiceIndex])
 
   useEffect(() => {
     if (!inCutscene) return

@@ -135,9 +135,9 @@ function Player() {
     <section className={styles.player} aria-label="播放器">
       <div className={styles.speaker}>
         <span>{current.speaker}</span>
-        <span>日語 · {String(active + 1).padStart(2, '0')} / {preBattleVoices.length}</span>
+        <span>日語 · 對白 {String(current.cue).padStart(2, '0')}</span>
       </div>
-      <p className={styles.subtitle} aria-live="polite">{t(String(active + 1))}</p>
+      <p className={styles.subtitle} aria-live="polite">{t(String(current.cue))}</p>
       <div className={styles.transport}>
         <div className={styles.controls}>
           <button type="button" className={styles.play} onClick={toggle}>
@@ -156,12 +156,12 @@ function Player() {
       </div>
     </section>
     <section className={styles.transcript} aria-labelledby="transcript-title">
-      <h2 id="transcript-title">對白列表</h2>
+      <h2 id="transcript-title">對白列表 · {preBattleVoices.length} 句</h2>
       <ol ref={list}>
         {preBattleVoices.map((line, index) => <li key={line.file}>
           <button type="button" aria-current={index === active ? 'true' : undefined} onClick={() => void play({ line: index })}>
-            <span className={styles.number}>{String(index + 1).padStart(2, '0')}</span>
-            <span><small>{line.speaker}</small>{t(String(index + 1))}</span>
+            <span className={styles.number}>{String(line.cue).padStart(2, '0')}</span>
+            <span><small>{line.speaker}</small>{t(String(line.cue))}</span>
           </button>
         </li>)}
       </ol>
