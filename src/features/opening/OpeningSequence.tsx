@@ -33,8 +33,6 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
   const inDeathDialogue = useOverlayStore(state => state.isShowOverlay.continueOverlay)
   const frozen = cue === 'contact' || (typeof cue === 'number' && cue >= 8)
-  const noise = cue === 'request' || frozen ? 'strong' : cue === 'silence' ? 'onset' :
-    typeof cue === 'number' && cue >= 5 ? 'weak' : 'clean'
   const inCutscene = scene !== 'battle' && !skipCards
   const rollMusic = scene === 'credits' && !frozen
   const voice = typeof cue === 'number' ? openingVoices[cue - 1] : undefined
@@ -144,7 +142,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   }
   return (
     <GameDialog className={styles.opening} data-opening={scene} aria-label={line || 'NieR:Automata'}>
-      <OpeningCredits motion={scene === 'ending' ? 'rewind' : frozen ? 'hold' : 'roll'} noise={noise} />
+      <OpeningCredits motion={scene === 'ending' ? 'rewind' : frozen ? 'hold' : 'roll'} />
       {scene === 'credits' && cue === 'lead' && <EndingCard ending="C" />}
       {scene === 'ending' && <EndingCard ending="E" />}
       {scene === 'credits' && line &&

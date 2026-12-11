@@ -1,8 +1,8 @@
 import { englishAdditional, englishCast, japaneseEnsemble, japaneseLeads, type VoiceCredit } from '@/features/credits/VoiceCredits'
 import { useLayoutEffect, useRef } from 'react'
-import { CreditSignal, type CreditMotion, type CreditNoise } from './CreditSignal'
 import styles from './OpeningCredits.module.css'
 
+type CreditMotion = 'roll' | 'hold' | 'rewind'
 type Staff = string | [role: string, name: string]
 
 function voiceStaff(credits: VoiceCredit[]): Staff[] {
@@ -56,11 +56,11 @@ function StaffList() {
   return <div className={styles.staff}>
     {sections.map(([heading, staff]) => (
       <section className={styles.department} key={heading}>
-        <h2 data-credit={heading}>{heading}</h2>
+        <h2>{heading}</h2>
         {staff.map(person => {
-          if (typeof person === 'string') return <div className={styles.center} key={person} data-credit={person}>{person}</div>
+          if (typeof person === 'string') return <div className={styles.center} key={person}>{person}</div>
           const [role, name] = person
-          return <div className={styles.row} key={name} data-credit={name}>
+          return <div className={styles.row} key={name}>
             <small>{role}</small><span>{name}</span>
           </div>
         })}
@@ -69,7 +69,7 @@ function StaffList() {
   </div>
 }
 
-export default function OpeningCredits({ motion, noise }: { motion: CreditMotion, noise: CreditNoise }) {
+export default function OpeningCredits({ motion }: { motion: CreditMotion }) {
   const strip = useRef<HTMLDivElement>(null)
   const travel = useRef<Animation | null>(null)
 
@@ -93,8 +93,7 @@ export default function OpeningCredits({ motion, noise }: { motion: CreditMotion
     }
   }, [motion])
 
-  return <div className={styles.field} data-noise={noise}>
+  return <div className={styles.field}>
     <div className={styles.roll} ref={strip}><StaffList /></div>
-    <CreditSignal strip={strip} motion={motion} noise={noise} endInset={endInset} rollSpeed={rollSpeed} />
   </div>
 }

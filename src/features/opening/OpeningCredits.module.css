@@ -80,6 +80,7 @@
   font-size: calc(9.5 * var(--unit));
   font-weight: 400;
   letter-spacing: .12em;
+  white-space: nowrap;
 }
 
 .staff {
@@ -124,23 +125,6 @@
   justify-self: start;
 }
 
-.roll [data-credit] {
-  white-space: nowrap;
-}
-
-.signal {
-  position: absolute;
-  top: 0;
-  left: calc(50% - 192 * var(--unit));
-  width: calc(416 * var(--unit));
-  height: 100%;
-  pointer-events: none;
-}
-
-.roll [data-sampled] {
-  opacity: var(--live-ink, 0);
-}
-
 .opening[data-opening="declined"] {
   animation: fadeOut 1.2s ease-in both;
 }
@@ -167,9 +151,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signal {
-    display: none;
-  }
   .opening[data-opening="ending"] .field {
     animation: fadeOut .3s linear forwards;
   }
