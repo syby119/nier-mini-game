@@ -1,4 +1,4 @@
-import { setMusicDucking } from '@/features/audio/AudioStore'
+import useAudioStore, { setMusicDucking } from '@/features/audio/AudioStore'
 import { startCreditsMusic, stopCreditsMusic } from '@/features/audio/CreditsMusic'
 import { playPodVoice } from '@/features/audio/PodVoice'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
@@ -106,13 +106,19 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
       return () => window.clearTimeout(timer)
     }
     if (scene !== 'ending') return
-    const music = window.setTimeout(() => startCreditsMusic(), skipCards ? 0 : 3650)
+    const { play, stop } = useAudioStore.getState()
+    // The cue includes the first 0.51 s of silent movement and rings into the blackout.
+    if (!skipCards) play('creditsRewind')
+    // The recording's first title note falls 4.89 s after the roll reverses,
+    // including the 0.63 s lead-in on the solo track.
+    const music = window.setTimeout(() => startCreditsMusic(), skipCards ? 0 : 4260)
     const launch = window.setTimeout(() => {
       startShooting()
       setCue('lead')
       setScene('battle')
     }, skipCards ? 0 : 17100)
     return () => {
+      if (!skipCards) stop('creditsRewind')
       window.clearTimeout(music)
       window.clearTimeout(launch)
     }

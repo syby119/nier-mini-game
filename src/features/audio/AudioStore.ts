@@ -62,6 +62,7 @@ const initializeSoundsWithPool = (): Record<string, SoundPool> => {
     }, poolSize?: number, loop?: boolean
   }[] = [
       { name: 'buttonClick', src: 'nier/sound/sfx/buttonClick.ogg', volume: 0.3, },
+      { name: 'creditsRewind', src: '/nier/sound/sfx/creditsRewind.ogg', volume: 0.3 },
       { name: 'playerShot', src: 'nier/sound/sfx/playerShot1.ogg', volume: 0.3, poolSize: 3 },
       { name: 'enemyHit', src: 'nier/sound/sfx/enemyHit.ogg', volume: 0.3, poolSize: 3 },
       { name: 'coreExplode1', src: 'nier/sound/sfx/coreExplode1.ogg', volume: 0.3 },
