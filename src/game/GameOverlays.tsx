@@ -1,3 +1,4 @@
+import { useNetworkStore } from '@/features/community/NetworkStore'
 import MainTitleOverlay from '@/features/cover/MainTitleOverlay'
 import DeveloperStagePicker from '@/features/developer/DeveloperStagePicker'
 import { readStagePreview, startStagePreview } from '@/features/developer/developerStages'
@@ -18,7 +19,11 @@ import systemInfoStore from './state/SystemInfoStore'
 export default function GameOverlays() {
   const booted = useRef(false)
   const isInitRes = systemInfoStore((state) => state.initRes)
+  const gameStarted = systemInfoStore(state => state.gameStarted)
   const screens = useOverlayStore(state => state.isShowOverlay)
+  useEffect(() => {
+    if (gameStarted) void useNetworkStore.getState().fetchOnlineData()
+  }, [gameStarted])
   useEffect(() => {
     if (booted.current) return
     if (process.env.NODE_ENV === 'development') {
