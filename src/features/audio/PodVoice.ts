@@ -1,4 +1,5 @@
 import { setMusicDucking } from './AudioStore'
+import { podRecordingUrl } from './podRecording'
 import { setUpPodVoiceLevel } from './podVoiceLevel'
 
 const duckingVoices = new Set<HTMLAudioElement>()
@@ -14,7 +15,7 @@ type VoiceOptions = {
 
 export function playPodVoice(file: string, options: VoiceOptions = {}) {
   const { duckMusic = true, onPlaying, onWaiting, onEnded, onError } = options
-  const audio = new Audio('/nier/sound/dialogue/ja/' + file)
+  const audio = new Audio(podRecordingUrl(file))
   audio.lang = 'ja'
   const events = new AbortController()
   const { signal } = events

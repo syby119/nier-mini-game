@@ -1,6 +1,7 @@
 let context: AudioContext | undefined
 let musicBus: GainNode | undefined
-let volume = .3
+export const defaultAudioVolume = .3
+let volume = defaultAudioVolume
 let customMusicActive = false
 
 function musicLevel() { return customMusicActive ? 0 : volume }

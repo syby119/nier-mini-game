@@ -1,7 +1,7 @@
 import { Howl } from 'howler'
 import { create } from 'zustand'
 import { setCreditsDialogueLevel } from './CreditsMusic'
-import { setMusicVolume } from './gameAudio'
+import { defaultAudioVolume, setMusicVolume } from './gameAudio'
 
 type SoundPool = { pool: Howl[]; index: number; volume: number; type?: string }
 
@@ -90,7 +90,7 @@ const initializeSoundsWithPool = (): Record<string, SoundPool> => {
 
 // 创建 Zustand Store
 const useAudioStore = create<AudioStore>((set, get) => ({
-  initVolume: 0.3, // 初始音量
+  initVolume: defaultAudioVolume, // 初始音量
   sounds: initializeSoundsWithPool(), // 在 Store 初始化时加载音效
 
   // 播放音效

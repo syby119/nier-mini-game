@@ -1,8 +1,7 @@
 import useAudioStore from './AudioStore'
 import { getGameAudioContext, rampGain } from './gameAudio'
+import { podVoiceGain } from './podRecording'
 import { podWordEnvelope } from './podWordLevels'
-
-const voiceGain = 2.25
 
 export function setUpPodVoiceLevel(audio: HTMLAudioElement, file: string, signal: AbortSignal) {
   const points = podWordEnvelope(file)
@@ -11,7 +10,7 @@ export function setUpPodVoiceLevel(audio: HTMLAudioElement, file: string, signal
   let source: MediaElementAudioSourceNode | undefined
   let words: GainNode | undefined
   let master: GainNode | undefined
-  let level = useAudioStore.getState().initVolume * voiceGain
+  let level = useAudioStore.getState().initVolume * podVoiceGain
   let playing = false
   let timer = 0
 
@@ -83,7 +82,7 @@ export function setUpPodVoiceLevel(audio: HTMLAudioElement, file: string, signal
 
   const unsubscribe = useAudioStore.subscribe((state, previous) => {
     if (state.initVolume === previous.initVolume) return
-    level = state.initVolume * voiceGain
+    level = state.initVolume * podVoiceGain
     if (master) rampGain(master, level, .025)
     else syncWords()
   })
