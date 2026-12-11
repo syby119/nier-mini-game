@@ -1,7 +1,6 @@
-import useAudioStore, { setMusicDucking } from './AudioStore'
-import { getGameAudioContext, rampGain } from './gameAudio'
+import { setMusicDucking } from './AudioStore'
+import { setUpPodVoiceLevel } from './podVoiceLevel'
 
-const voiceGain = 2.25
 const duckingVoices = new Set<HTMLAudioElement>()
 let restoreTimer: number | undefined
 
@@ -19,23 +18,7 @@ export function playPodVoice(file: string, options: VoiceOptions = {}) {
   audio.lang = 'ja'
   const events = new AbortController()
   const { signal } = events
-  const context = typeof AudioContext === 'undefined' ? undefined : getGameAudioContext()
-  let source: MediaElementAudioSourceNode | undefined
-  let gain: GainNode | undefined
-
-  function setVolume(volume: number) {
-    if (gain) rampGain(gain, volume * voiceGain, .025)
-    else audio.volume = Math.min(1, volume * voiceGain)
-  }
-  function connectVoice() {
-    // A standalone finale can start before Web Audio unlocks. The media element can still play.
-    if (source || context?.state !== 'running') return
-    source = context.createMediaElementSource(audio)
-    gain = context.createGain()
-    gain.gain.value = useAudioStore.getState().initVolume * voiceGain
-    source.connect(gain).connect(context.destination)
-    audio.volume = 1
-  }
+  const stopLevel = setUpPodVoiceLevel(audio, file, signal)
   function releaseMusic() {
     if (!duckingVoices.delete(audio) || duckingVoices.size) return
     // Keep the music down over the gaps between consecutive Pod lines.
@@ -47,14 +30,7 @@ export function playPodVoice(file: string, options: VoiceOptions = {}) {
     onError?.()
   }
 
-  setVolume(useAudioStore.getState().initVolume)
-  connectVoice()
-  if (!source) context?.addEventListener('statechange', connectVoice, { signal })
-  const unsubscribe = useAudioStore.subscribe((state, previous) => {
-    if (state.initVolume !== previous.initVolume) setVolume(state.initVolume)
-  })
   audio.addEventListener('playing', () => {
-    connectVoice()
     // The ellipsis clips are authored silence with subtitle timing.
     if (duckMusic && !file.endsWith('_ellipsis.ogg')) {
       window.clearTimeout(restoreTimer)
@@ -77,10 +53,8 @@ export function playPodVoice(file: string, options: VoiceOptions = {}) {
 
   return () => {
     events.abort()
-    unsubscribe()
+    stopLevel()
     releaseMusic()
     audio.pause()
-    source?.disconnect()
-    gain?.disconnect()
   }
 }
