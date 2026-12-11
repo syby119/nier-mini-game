@@ -91,6 +91,8 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 
 排行榜成绩、玩家留言和捐出的存档保存在 D1 的 `player_saves` 表。每个存档用独立 Cookie 关联自己的上传记录。玩家的选档、每局历史和累计统计仍保存在浏览器中，确认捐档时才会上传该局统计。切换到新的域名时，原域名的浏览器存档和 Cookie 无法自动带过去。沿用原域名和 HTTPS 可以保留这两项关联。
 
+死亡时优先从 D1 抽取有署名的留言。迁移会向 `support_message_catalog` 写入 16 条有实机出处的原留言，以及 1,080 条由原版三段选词组成的鼓励留言。中文、日语和英语组合各 360 条，每条组合都有固定生成的玩家式 ID。实机原句保留画面中的玩家名和地区，断网时也可抽到。排行榜和捐档记录仍只来自 `player_saves`。[原版日英选词](https://github.com/nyorem/NierAutomataTextDump/blob/a6ac1c0b2cc217dad123517e58fd1854cecf7453/data/txtmess/txt_support.tmd.txt) · [实机留言画面](https://steamcommunity.com/sharedfiles/filedetails/?id=3787114822)
+
 `pnpm dev` 和 `pnpm preview` 自动应用本地迁移。可以用下面的命令查看当前数据库的记录数。
 
 ```sh

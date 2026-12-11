@@ -42,7 +42,16 @@ export async function listRankings(ownId?: string) {
 export async function listSupportMessages() {
   const db = await database()
   const { results } = await db.prepare(`
-    SELECT name, content, region FROM player_saves WHERE content <> ''
+    SELECT name, content, region, NULL AS language, NULL AS translation
+    FROM player_saves WHERE content <> '' AND trim(name) <> ''
+    UNION ALL
+    SELECT name, content, region, language, translation FROM support_message_catalog
+    WHERE source_kind = 'gameplay'
+    UNION ALL
+    SELECT name, content, region, language, translation FROM (
+      SELECT name, content, region, language, translation FROM support_message_catalog
+      WHERE source_kind = 'composed' ORDER BY random() LIMIT 13
+    )
   `).all<MessageRow>()
   return results.filter(row => isSupportMessageText(row.content))
 }
