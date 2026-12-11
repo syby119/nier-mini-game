@@ -1,10 +1,9 @@
 'use client'
-import type { PodLanguage } from '@/features/audio/podLanguage'
 import { useEffect, useState } from 'react'
 import GameCanvas from './GameCanvas'
 import GameOverlays from './GameOverlays'
 
-export default function Game({ voiceLanguage }: { voiceLanguage: PodLanguage }) {
+export default function Game() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
     setMounted(true)
@@ -16,7 +15,7 @@ export default function Game({ voiceLanguage }: { voiceLanguage: PodLanguage }) 
     <main>
       <div className="fixed top-0 left-0 w-full h-full">
         {mounted && <GameCanvas />}
-        <GameOverlays voiceLanguage={voiceLanguage} />
+        <GameOverlays />
       </div>
     </main>
   )

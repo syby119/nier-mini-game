@@ -1,7 +1,7 @@
 import useAudioStore, { setMusicDucking } from './AudioStore'
 import { getGameAudioContext, rampGain } from './gameAudio'
-import type { PodLanguage } from './podLanguage'
 
+const voiceGain = 2.25
 const duckingVoices = new Set<HTMLAudioElement>()
 let restoreTimer: number | undefined
 
@@ -13,13 +13,10 @@ type VoiceOptions = {
   onError?: () => void
 }
 
-export function playPodVoice(language: PodLanguage, file: string, options: VoiceOptions = {}) {
+export function playPodVoice(file: string, options: VoiceOptions = {}) {
   const { duckMusic = true, onPlaying, onWaiting, onEnded, onError } = options
-  const root = language === 'ja' ? '/nier/sound/dialogue/ja/' : '/nier/sound/dialogue/'
-  const audio = new Audio(root + file)
-  audio.lang = language
-  // The Japanese masters are a little quieter than the English recordings.
-  const voiceGain = language === 'ja' ? 2.25 : 1.9
+  const audio = new Audio('/nier/sound/dialogue/ja/' + file)
+  audio.lang = 'ja'
   const events = new AbortController()
   const { signal } = events
   const context = typeof AudioContext === 'undefined' ? undefined : getGameAudioContext()

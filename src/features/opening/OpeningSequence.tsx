@@ -1,8 +1,6 @@
 import { setMusicDucking } from '@/features/audio/AudioStore'
 import { startCreditsMusic, stopCreditsMusic } from '@/features/audio/CreditsMusic'
 import { playPodVoice } from '@/features/audio/PodVoice'
-import type { PodLanguage } from '@/features/audio/podLanguage'
-import { usePodSubtitle } from '@/features/audio/usePodSubtitle'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { startShooting } from '@/game/battleSession'
 import { useOverlayStore } from '@/game/state/OverlayStore'
@@ -28,9 +26,8 @@ function EndingCard({ ending }: { ending: 'C' | 'E' }) {
   </div>
 }
 
-export default function OpeningSequence({ fromSave = false, voiceLanguage }: { fromSave?: boolean, voiceLanguage: PodLanguage }) {
+export default function OpeningSequence({ fromSave = false }: { fromSave?: boolean }) {
   const t = useTranslations()
-  const subtitle = usePodSubtitle('opening', voiceLanguage)
   const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : skipCards ? 'ending' : 'credits')
   const [cue, setCue] = useState<Cue>('lead')
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
@@ -86,9 +83,9 @@ export default function OpeningSequence({ fromSave = false, voiceLanguage }: { f
       window.clearTimeout(timer)
       timer = window.setTimeout(next, Math.max(delay, earliest - performance.now()))
     }
-    const fallback = () => schedule(voice.duration[voiceLanguage] + (timedReport ? 0 : 1600))
+    const fallback = () => schedule(voice.durationMs + (timedReport ? 0 : 1600))
     fallback()
-    const stopVoice = playPodVoice(voiceLanguage, voice.file, {
+    const stopVoice = playPodVoice(voice.file, {
       // Both the staff roll and battle radio keep the music level set by their scene.
       duckMusic: false,
       onPlaying: () => window.clearTimeout(timer),
@@ -100,7 +97,7 @@ export default function OpeningSequence({ fromSave = false, voiceLanguage }: { f
       window.clearTimeout(timer)
       stopVoice()
     }
-  }, [cue, scene, voice, voiceLanguage, question, advance, setOverlay])
+  }, [cue, scene, voice, question, advance, setOverlay])
 
   useEffect(() => {
     if (scene === 'declined') {
@@ -141,10 +138,10 @@ export default function OpeningSequence({ fromSave = false, voiceLanguage }: { f
     else setScene('ending')
   }
 
+  const line = cue === 'request' || typeof cue === 'number' ? t(`opening.${cue}`) : ''
   if (scene === 'battle') {
-    return cue === 32 && <p className={styles.radio} role="status">{subtitle(cue)}</p>
+    return cue === 32 && <p className={styles.radio} role="status">{line}</p>
   }
-  const line = cue === 'request' || typeof cue === 'number' ? subtitle(cue) : ''
   return (
     <GameDialog className={styles.opening} data-opening={scene} aria-label={line || 'NieR:Automata'}>
       <OpeningCredits motion={scene === 'ending' ? 'rewind' : frozen ? 'hold' : 'roll'} noise={noise} />

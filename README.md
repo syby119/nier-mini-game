@@ -19,7 +19,7 @@ pnpm dev
 
 打开[本地游戏首页](http://localhost:3000/zh-hk)。界面使用繁体中文。图片、模型、字体和音频都随仓库提供，位于 [public/](public/)。
 
-Pod 042 和 Pod 153 默认在中国大陆、港澳台及日本使用日语配音，其他地区使用英语。服务端未提供地区时，游戏会读取浏览器的首选语言和地区。也可以手动选择整局使用的配音。[日语](http://localhost:3000/zh-hk?voice=ja) · [英语](http://localhost:3000/zh-hk?voice=en)
+Pod 042 和 Pod 153 全程使用日语原声，配繁体中文字幕。
 
 ## 开始游戏
 
@@ -47,7 +47,7 @@ Pod 042 和 Pod 153 默认在中国大陆、港澳台及日本使用日语配音
 
 ## 部署到 Cloudflare
 
-OpenNext 将 Next.js 页面、地区配音选择和游戏 API 打包到同一个 Worker。图片、字体、模型和音频随 Workers Static Assets 发布。社区数据库使用 D1，通过 `DB` 绑定访问。[部署配置](wrangler.jsonc) · [Cloudflare 的 Next.js 部署指南](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
+OpenNext 将 Next.js 页面和游戏 API 打包到同一个 Worker。图片、字体、模型和音频随 Workers Static Assets 发布。社区数据库使用 D1，通过 `DB` 绑定访问。[部署配置](wrangler.jsonc) · [Cloudflare 的 Next.js 部署指南](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
 
 **本地预览**　在仓库根目录运行 `pnpm preview`，打开终端显示的地址并进入 `/zh-hk`。该命令应用本地数据库迁移、构建游戏，再用 Cloudflare 的运行时启动预览。本地数据位于 `.wrangler/state/`，开发和预览可在同一目录共享。日常改游戏仍可使用支持热更新的 `pnpm dev`。
 

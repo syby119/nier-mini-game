@@ -1,6 +1,4 @@
 import { playPodVoice } from '@/features/audio/PodVoice'
-import type { PodLanguage } from '@/features/audio/podLanguage'
-import { usePodSubtitle } from '@/features/audio/usePodSubtitle'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { forgetDonation, pendingDonation, rememberDonation } from '@/features/saves/endingSave'
 import { useOverlayStore } from '@/game/state/OverlayStore'
@@ -16,9 +14,8 @@ import SupportMessageEditor from './messages/SupportMessageEditor'
 
 type Screen = 'dialogue' | 'message' | 'upload' | 'saving'
 
-export default function FinaleSaveOverlay({ message = false, voiceLanguage }: { message?: boolean, voiceLanguage: PodLanguage }) {
+export default function FinaleSaveOverlay({ message = false }: { message?: boolean }) {
   const t = useTranslations()
-  const subtitle = usePodSubtitle('finale', voiceLanguage)
   const [pending] = useState(() => pendingDonation(usePlayerStore.getState().playerShareInfo.profileId))
   const [run] = useState(() => pending || usePlayerStore.getState().playerShareInfo)
   const [screen, setScreen] = useState<Screen>(pending ? 'upload' : 'dialogue')
@@ -26,7 +23,7 @@ export default function FinaleSaveOverlay({ message = false, voiceLanguage }: { 
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
   const overlay = message ? 'requestPlayerInfoOverlay' : 'requestPlayerInfoPhase3Overlay'
   const question = finaleQuestions.has(line)
-  const text = subtitle(line, { name: run.name })
+  const text = t(`finale.${line}`, { name: run.name })
   const clip = finaleClips[line - 41]
   const speaker = clip.includes('and_pod153') ? 'Pod 042 / Pod 153' : clip.includes('pod153') ? 'Pod 153' : 'Pod 042'
 
@@ -56,7 +53,7 @@ export default function FinaleSaveOverlay({ message = false, voiceLanguage }: { 
         timer = window.setTimeout(advance, delay)
       }
     }
-    const stopVoice = playPodVoice(voiceLanguage, clip, {
+    const stopVoice = playPodVoice(clip, {
       onEnded: () => next(420),
       onError: () => next(Math.max(1400, Array.from(text).length * 90)),
     })
@@ -64,7 +61,7 @@ export default function FinaleSaveOverlay({ message = false, voiceLanguage }: { 
       window.clearTimeout(timer)
       stopVoice()
     }
-  }, [clip, voiceLanguage, screen, question, advance, text])
+  }, [clip, screen, question, advance, text])
 
   useEffect(() => {
     if (screen !== 'saving') return
