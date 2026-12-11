@@ -1,8 +1,8 @@
 import { englishAdditional, englishCast, japaneseEnsemble, japaneseLeads, type VoiceCredit } from '@/features/credits/VoiceCredits'
 import { useLayoutEffect, useRef } from 'react'
+import CreditInterference, { type CreditMotion } from './CreditInterference'
 import styles from './OpeningCredits.module.css'
 
-type CreditMotion = 'roll' | 'hold' | 'rewind'
 type Staff = string | [role: string, name: string]
 
 function voiceStaff(credits: VoiceCredit[]): Staff[] {
@@ -93,7 +93,7 @@ export default function OpeningCredits({ motion }: { motion: CreditMotion }) {
     }
   }, [motion])
 
-  return <div className={styles.field}>
+  return <CreditInterference motion={motion} travel={travel} rollDelay={rollDelay}>
     <div className={styles.roll} ref={strip}><StaffList /></div>
-  </div>
+  </CreditInterference>
 }

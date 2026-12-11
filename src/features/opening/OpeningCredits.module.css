@@ -18,6 +18,15 @@
   font-family: 'Opening Manrope', Manrope, sans-serif;
 }
 
+.field {
+  margin-inline: auto;
+}
+
+.filterDefs {
+  position: absolute;
+  pointer-events: none;
+}
+
 .card {
   --card-delay: 5.42s;
   text-align: center;
