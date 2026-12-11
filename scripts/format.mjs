@@ -97,7 +97,7 @@ function sourceFiles(dir) {
 
 const files = [
   ...['src', 'messages', 'scripts'].flatMap(sourceFiles),
-  'next.config.js', 'postcss.config.mjs', 'tailwind.config.js', 'package.json', 'tsconfig.json',
+  'next.config.js', 'open-next.config.ts', 'postcss.config.mjs', 'tailwind.config.js', 'package.json', 'tsconfig.json',
 ]
 const changed = files.reduce((count, file) => count + formatFile(path.resolve(file)), 0)
 console.log(check ? `${files.length} files checked, ${changed} need formatting.` : `Formatted ${changed} of ${files.length} files.`)

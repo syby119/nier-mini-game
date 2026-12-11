@@ -2,13 +2,13 @@
 
 制作人员名单滚过屏幕，Pod 042 决定抢救即将被删除的数据。你接手一架小飞机，穿过弹幕，逐行击破名单上的职称和姓名。这款浏览器射击游戏以《NieR:Automata》的 E 结局为原型，支持键鼠和手柄。
 
-[本地运行](#本地运行) · [开发者选关](#跳到指定关卡) · [早期版本在线试玩](https://nier-mini-game.vercel.app/zh-hk)
+[本地运行](#本地运行) · [部署到 Cloudflare](#部署到-cloudflare) · [开发者选关](#跳到指定关卡) · [早期版本在线试玩](https://nier-mini-game.vercel.app/zh-hk)
 
 ![网页版游戏首页，白色花海上方显示 NieR:Automata 标题和「新遊戲」「繼續遊戲」两个选项](git_image/cover.webp)
 
 ## 本地运行
 
-本地开发使用 Node.js 22 和 pnpm。已有源码时，在网页版仓库根目录从 `pnpm install` 开始。
+使用 Node.js 22.19 或更高版本，以及 `package.json` 指定的 pnpm 版本。已有源码时，在网页版仓库根目录从 `pnpm install` 开始。
 
 ```sh
 git clone https://github.com/syby119/nier-mini-game.git
@@ -44,6 +44,20 @@ Pod 042 和 Pod 153 默认在中国大陆、港澳台及日本使用日语配音
 通关后可以给下一位玩家留言，也可以选择捐出这份存档。确认捐出且上传成功后，游戏会从当前浏览器移除这份存档及其游玩记录。
 
 </details>
+
+## 部署到 Cloudflare
+
+OpenNext 将 Next.js 页面、地区配音选择和游戏 API 打包到同一个 Worker。图片、字体、模型和音频随 Workers Static Assets 发布。社区数据库使用 D1，通过 `DB` 绑定访问。[部署配置](wrangler.jsonc) · [Cloudflare 的 Next.js 部署指南](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
+
+**本地预览**　在仓库根目录运行 `pnpm preview`，打开终端显示的地址并进入 `/zh-hk`。该命令应用本地数据库迁移、构建游戏，再用 Cloudflare 的运行时启动预览。本地数据位于 `.wrangler/state/`，开发和预览可在同一目录共享。日常改游戏仍可使用支持热更新的 `pnpm dev`。
+
+**首次上线**
+
+1. 运行 `pnpm exec wrangler login` 登录目标 Cloudflare 账号，再运行 `pnpm exec wrangler d1 create nier-community` 创建数据库。已有数据库时可以通过 `pnpm exec wrangler d1 list` 查到它的 UUID。
+2. 在 `wrangler.jsonc` 的 `d1_databases` 中，为 `DB` 填写 `"database_id": "实际的数据库 UUID"`。如果自定义 Worker 名称，需要同步修改 `name` 和 `WORKER_SELF_REFERENCE` 的 `service`。
+3. 将构建环境变量 `NEXT_PUBLIC_BASE_URL` 设为游戏的正式 HTTPS 地址，供分享卡片使用。运行 `pnpm run deploy`，它会先构建，再应用远端 D1 迁移，最后发布 Worker 和静态资源。发布后访问正式域名的 `/zh-hk`。
+
+**从 Git 自动发布**　在该 Worker 的 **Settings → Builds** 连接网页版仓库。根目录选仓库根目录，生产分支选 `main`，构建命令填 `pnpm cf:build`，部署命令填 `pnpm cf:publish`。将已绑定的数据库 UUID 提交到仓库，并在构建环境配置同一个 `NEXT_PUBLIC_BASE_URL`。部署身份需要该 Worker 的发布权限和该 D1 数据库的写权限。[Workers Builds 配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [D1 迁移](https://developers.cloudflare.com/d1/reference/migrations/)
 
 ## 开发与调试
 
@@ -88,7 +102,7 @@ pnpm typecheck
 pnpm build
 ```
 
-构建完成后，运行 `pnpm exec next start` 可在本地预览生产版本。
+`pnpm build` 检查 Next.js 生产构建，`pnpm cf:build` 生成可部署的 `.open-next/`。要在本机运行发布版本，使用 `pnpm preview`。
 
 ## 来源与许可
 

@@ -36,3 +36,9 @@ next-env.d.ts
 
 .env
 /.nier-saves/
+
+# Cloudflare build output, local D1 state and development secrets
+/.open-next/
+/.wrangler/
+.dev.vars
+.dev.vars.*

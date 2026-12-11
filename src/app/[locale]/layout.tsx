@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'NieR: Automata - [E] Ending Mini-Game',
     description: 'Relive the emotional [E] ending from NieR: Automata in this interactive web-based mini-game.',
-    url: 'https://github.com/kjjkjjzyayufqza/nier-mini-game',
+    url: '/zh-hk',
     siteName: 'NieR Automata Tribute',
     images: [
       {

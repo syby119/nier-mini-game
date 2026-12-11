@@ -3,15 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "pnpm db:migrate:local && next dev",
     "build": "next build",
-    "start": "next dev",
+    "start": "pnpm dev",
     "lint": "next lint",
     "typecheck": "tsc --noEmit --incremental false",
     "format": "node scripts/format.mjs",
-    "format:check": "node scripts/format.mjs --check"
+    "format:check": "node scripts/format.mjs --check",
+    "cf:build": "opennextjs-cloudflare build",
+    "preview": "pnpm db:migrate:local && pnpm cf:build && opennextjs-cloudflare preview",
+    "deploy": "pnpm cf:build && pnpm cf:publish",
+    "cf:publish": "pnpm db:migrate:remote && opennextjs-cloudflare deploy",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:convert": "node scripts/convert-saves.mjs"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.21.0",
     "@react-spring/parallax": "^9.7.5",
     "@react-spring/web": "^9.7.5",
     "@react-three/drei": "^10.0.5",
@@ -25,20 +33,18 @@
     "@types/react": "19.0.12",
     "@types/react-dom": "19.0.4",
     "@types/three": "^0.174.0",
-    "@vercel/analytics": "^1.5.0",
-    "@vercel/speed-insights": "^1.2.0",
     "autoprefixer": "10.4.21",
     "howler": "^2.2.4",
     "leva": "^0.10.0",
     "leva-file-picker": "^1.2.3",
     "mongodb": "^6.15.0",
-    "next": "15.2.8",
+    "next": "15.5.29",
     "next-intl": "^4.0.2",
     "postcss": "8.5.3",
     "postprocessing": "^6.37.2",
     "pubsub-js": "^1.9.5",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
     "react-icons": "^5.5.0",
     "react-use": "^17.6.0",
     "tailwindcss": "4.0.17",
@@ -50,10 +56,16 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261209.1",
     "r3f-perf": "^7.2.3",
-    "typescript": "5.8.2"
+    "typescript": "5.8.2",
+    "wrangler": "4.173.1"
   },
   "resolutions": {
     "@radix-ui/react-portal": "1.0.2"
+  },
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=22.19.0"
   }
 }
