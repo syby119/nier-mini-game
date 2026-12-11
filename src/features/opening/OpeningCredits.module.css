@@ -22,9 +22,21 @@
   margin-inline: auto;
 }
 
-.filterDefs {
+.interference {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
   pointer-events: none;
+}
+
+.field[data-disturbed] .interference {
+  visibility: visible;
+}
+
+.field[data-disturbed] .roll {
+  opacity: 0;
 }
 
 .card {
