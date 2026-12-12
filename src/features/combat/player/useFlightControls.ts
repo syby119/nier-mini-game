@@ -2,11 +2,14 @@ import { useKeyboardControls } from '@react-three/drei'
 import type { RootState } from '@react-three/fiber'
 import type { RapierRigidBody } from '@react-three/rapier'
 import { useEffect, useMemo, useRef } from 'react'
-import { Plane, Raycaster, Vector3, type Group } from 'three'
+import { MathUtils, Plane, Raycaster, Vector3, type Group } from 'three'
 import { gamepadManager } from '@/shared/input/GamepadManager'
 import { lerpAngle } from './heading'
 
 const flightPlane = new Plane(new Vector3(0, 1, 0), 0)
+// These world speeds match about 156 px/s straight and 170 px/s diagonally in the 640×360 recording.
+const straightSpeed = 0.89
+const diagonalSpeed = 0.97
 
 type StickAxes = { x: number, y: number }
 export type TouchFlightInput = { move: StickAxes | null, aim: StickAxes | null }
@@ -39,16 +42,23 @@ export function useFlightControls(touch: TouchFlightInput) {
     }
   }, [])
 
-  function move({ camera, pointer }: RootState, body: RapierRigidBody, ship: Group, speed: number) {
+  function move({ camera, pointer }: RootState, body: RapierRigidBody, ship: Group) {
     const keys = readKeyboard()
     const pad = gamepadManager.getState()
     const axes = pad.connected ? pad.axes : {}
     // On this camera the positive world axes point left and forward.
     const moveX = touch.move?.x ?? ((keys.right ? 1 : keys.left ? -1 : 0) + (axes['Left Stick Horizontal'] || 0))
     const moveY = touch.move?.y ?? ((keys.backward ? 1 : keys.forward ? -1 : 0) + (axes['Left Stick Vertical'] || 0))
-    const x = -moveX * speed
-    const z = -moveY * speed
-    const moving = x !== 0 || z !== 0
+    const absX = Math.abs(moveX)
+    const absY = Math.abs(moveY)
+    const majorAxis = Math.max(absX, absY)
+    const moving = majorAxis > 0
+    const diagonalFraction = moving ? Math.min(absX, absY) / majorAxis : 0
+    const speed = MathUtils.lerp(straightSpeed, diagonalSpeed, diagonalFraction)
+    // Preserve partial stick deflection and cap combined inputs at full speed.
+    const scale = speed / Math.max(1, Math.hypot(moveX, moveY))
+    const x = -moveX * scale
+    const z = -moveY * scale
     // Holding the fire pad keeps the current aim while the other thumb steers.
     if (moving && !touch.aim) targetHeading.current = Math.atan2(x, z)
 

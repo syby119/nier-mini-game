@@ -21,7 +21,6 @@ import { shootVolley } from './shootVolley'
 import { lerpAngle } from './heading'
 import { useFlightControls, type TouchFlightInput } from './useFlightControls'
 
-const moveSpeed = 0.6
 const shootingInterval = 0.0986
 
 export const Player = ({ touch }: { touch: TouchFlightInput }) => {
@@ -62,7 +61,7 @@ export const Player = ({ touch }: { touch: TouchFlightInput }) => {
 
   useFixedFrameUpdate((state, delta) => {
     if (isPaused || playerInfo.playerHealth <= 0 || disableMove.current || !rb.current || !player.current) return
-    const moving = controls.move(state, rb.current, player.current, moveSpeed)
+    const moving = controls.move(state, rb.current, player.current)
 
     //如果玩家被击中
     if (isPlayerOnHit.current) {
