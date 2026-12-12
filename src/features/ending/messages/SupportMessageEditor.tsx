@@ -112,7 +112,8 @@ export default function SupportMessageEditor({ onBack, onSent }: { onBack: () =>
   useMenuGamepad(!saving, command => {
     if (command === 'confirm') confirm()
     else if (command === 'back') back()
-    else move(command === 'up' || command === 'down', command === 'up' || command === 'left' ? -1 : 1)
+    else if (command === 'up' || command === 'down') move(true, command === 'up' ? -1 : 1)
+    else if (command === 'left' || command === 'right') move(false, command === 'left' ? -1 : 1)
   }, editing)
 
   function fieldButton(index: number) {

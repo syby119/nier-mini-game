@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gamepadManager, type GamepadState } from './GamepadManager'
 
-type Command = 'up' | 'down' | 'left' | 'right' | 'confirm' | 'back'
+type Command = 'up' | 'down' | 'left' | 'right' | 'confirm' | 'back' | 'start'
 
 function buttons({ buttons, axes }: GamepadState) {
   return {
@@ -11,6 +11,7 @@ function buttons({ buttons, axes }: GamepadState) {
     right: buttons['D-Pad Right'] || axes['Left Stick Horizontal'] > .55,
     confirm: buttons.A || buttons.Cross,
     back: buttons.B || buttons.Circle,
+    start: buttons.Start || buttons.Options,
   }
 }
 

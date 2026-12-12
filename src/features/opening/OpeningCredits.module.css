@@ -170,7 +170,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .opening:is([data-opening="rewind"], [data-opening="ending"]) .field {
+  .opening[data-opening="rewind"] .field {
     animation: fadeOut .3s linear forwards;
   }
 }

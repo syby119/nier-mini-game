@@ -3,6 +3,7 @@ import GameDialog from '@/shared/ui/GameDialog'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import useMedia from 'react-use/lib/useMedia'
+import OpeningSkipButton from './OpeningSkipButton'
 import styles from './StoryPrologue.module.css'
 
 const pages = [
@@ -91,7 +92,7 @@ export default function StoryPrologue({ onFinish }: { onFinish: () => void }) {
         </div>
         <div id="prologue-line" className="sr-only" role="status" aria-atomic="true">{text}</div>
       </div>
-      <button type="button" ref={skip} className={styles.skip} onClick={finish}>{t('skip')}<kbd>Esc</kbd></button>
+      <OpeningSkipButton ref={skip} label={t('skip')} onClick={finish} />
     </div>
   </GameDialog>
 }

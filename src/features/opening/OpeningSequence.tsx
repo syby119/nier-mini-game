@@ -8,6 +8,7 @@ import { isSceneReady, prepareScene, useSceneLoad } from '@/game/gameMedia'
 import PreLoadAssetsOverlay, { SceneMediaGate } from '@/game/PreLoadAssetsOverlay'
 import { useOverlayStore } from '@/game/state/OverlayStore'
 import systemInfoStore from '@/game/state/SystemInfoStore'
+import { useMenuGamepad } from '@/shared/input/useMenuGamepad'
 import DialoguePage from '@/shared/ui/DialoguePage'
 import GameDialog from '@/shared/ui/GameDialog'
 import { useTranslations } from 'next-intl'
@@ -16,6 +17,7 @@ import BattleRadio from './BattleRadio'
 import OpeningCredits from './OpeningCredits'
 import styles from './OpeningCredits.module.css'
 import { openingVoices } from './OpeningDialogue'
+import OpeningSkipButton from './OpeningSkipButton'
 import StoryPrologue from './StoryPrologue'
 
 type Scene = 'prologue' | 'loadingCredits' | 'credits' | 'rewind' | 'ending' | 'declined' | 'battle'
@@ -53,11 +55,28 @@ export default function OpeningSequence({ fromSave = false, battleCanvasReady }:
   const openingMusic = useRef<ReturnType<typeof playOpeningMusic>>(undefined)
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
   const frozen = cue === 'contact' || (typeof cue === 'number' && cue >= 8)
-  const rewinding = scene === 'rewind' || scene === 'ending'
+  const canSkip = scene === 'credits' || scene === 'rewind'
   const lowerMusicForPod = cue !== 'lead' && scene !== 'battle'
   const voiceIndex = openingVoices.findIndex(voice => voice.cue === cue)
   const voice = openingVoices[voiceIndex]
   const question = cue === 'request' || cue === 31
+  const showEnding = useCallback(() => setScene('ending'), [])
+
+  useMenuGamepad(canSkip, command => {
+    if (command === 'start') showEnding()
+  })
+
+  useEffect(() => {
+    if (!canSkip && scene !== 'ending') return
+    // The last Pod choice loses focus when it disappears at the start of the rewind.
+    function skipOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return
+      event.preventDefault()
+      if (canSkip && !event.repeat) showEnding()
+    }
+    window.addEventListener('keydown', skipOnEscape)
+    return () => window.removeEventListener('keydown', skipOnEscape)
+  }, [canSkip, scene, showEnding])
 
   const advance = useCallback(() => {
     setCue(current => {
@@ -133,7 +152,7 @@ export default function OpeningSequence({ fromSave = false, battleCanvasReady }:
       const { play, stop } = useAudioStore.getState()
       // The cue includes the first 0.51 s of silent movement and rings into the blackout.
       play('creditsRewind')
-      const reveal = window.setTimeout(() => setScene('ending'), 4400)
+      const reveal = window.setTimeout(showEnding, 4400)
       return () => {
         window.clearTimeout(reveal)
         stop('creditsRewind')
@@ -142,12 +161,13 @@ export default function OpeningSequence({ fromSave = false, battleCanvasReady }:
     if (scene !== 'ending') return
     openingMusic.current?.stop(1.5)
     openingMusic.current = undefined
+    prepareScene('battle')
     const launch = window.setTimeout(() => {
       setCue('lead')
       setScene('battle')
     }, 12700)
     return () => window.clearTimeout(launch)
-  }, [scene, setOverlay])
+  }, [scene, setOverlay, showEnding])
 
   function answer(index: number) {
     if (!question) advance()
@@ -159,16 +179,16 @@ export default function OpeningSequence({ fromSave = false, battleCanvasReady }:
     else setScene('rewind')
   }
 
-  const line = cue === 'request' || typeof cue === 'number' ? t(`opening.${cue}`) : ''
+  const line = scene === 'credits' && (cue === 'request' || typeof cue === 'number') ? t(`opening.${cue}`) : ''
   if (scene === 'battle') return <SceneMediaGate scene="battle" canEnter={battleCanvasReady}><BattleEntry /></SceneMediaGate>
   if (scene === 'prologue') return <StoryPrologue onFinish={() => setScene(isSceneReady('credits') ? 'credits' : 'loadingCredits')} />
   if (scene === 'loadingCredits') return <CreditsEntrance onReady={() => setScene('credits')} />
   return (
-    <GameDialog className={styles.opening} data-opening={scene} aria-label={line || 'NieR:Automata'}>
-      <OpeningCredits motion={rewinding ? 'rewind' : frozen ? 'hold' : 'roll'} />
+    <GameDialog className={styles.opening} data-opening={scene} autoFocus aria-label={line || 'NieR:Automata'}>
+      {scene === 'ending' ? <EndingCard ending="E" /> : <OpeningCredits motion={scene === 'rewind' ? 'rewind' : frozen ? 'hold' : 'roll'} />}
       {scene === 'credits' && cue === 'lead' && <EndingCard ending="C" />}
-      {scene === 'ending' && <EndingCard ending="E" />}
-      {scene === 'credits' && line &&
+      {canSkip && <OpeningSkipButton position="top" label={t('opening.skipToEnding')} onClick={showEnding} />}
+      {line &&
         <DialoguePage key={cue} line={line} speaker={voice?.speaker} duration={Math.min(1050, Array.from(line).length * 39)}
           allowEarlyAdvance choices={question ? [t('yes'), t('no')] : undefined} onConfirm={answer} />}
     </GameDialog>
