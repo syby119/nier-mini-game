@@ -88,6 +88,8 @@ export default function BattleTouchControls({ canvas, input }: {
     window.addEventListener('blur', clear, { signal })
     window.addEventListener('pagehide', clear, { signal })
     window.addEventListener('resize', clear, { signal })
+    // A phone rotation can leave the inner landscape viewport exactly the same size.
+    if (window.frameElement) window.parent.addEventListener('resize', clear, { signal })
     document.addEventListener('visibilitychange', clear, { signal })
     return () => { listeners.abort(); clear() }
   }, [canvas, input])
