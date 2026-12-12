@@ -4,7 +4,7 @@
 
 [本地运行](#本地运行) · [部署到 Cloudflare](#部署到-cloudflare) · [早期版本在线试玩](https://nier-mini-game.vercel.app/zh-hk)
 
-![网页版游戏首页，白色花海上方显示 NieR:Automata 标题和「新遊戲」「繼續遊戲」两个选项](git_image/cover.webp)
+![网页版游戏首页，白色花海上方显示 NieR:Automata 标题和「新遊戲」「繼續遊戲」两个选项](https://raw.githubusercontent.com/syby119/nier-mini-game/90ee973d58b2e69ecfc0a03fac93131cc2cc84c1/git_image/cover.webp)
 
 ## 本地运行
 
@@ -121,7 +121,7 @@ pnpm build
 
 ## 来源与许可
 
-项目始于一次 React Three Fiber 学习练习，部分粒子效果和游戏逻辑由 ChatGPT 辅助实现。图形实现参考了 Wawa Sensei 的教程和 Drei 的示例。[Drei 示例](https://github.com/pmndrs/drei) · [早期战斗截图](git_image/demo1.png)
+项目始于一次 React Three Fiber 学习练习，部分粒子效果和游戏逻辑由 ChatGPT 辅助实现。图形实现参考了 Wawa Sensei 的教程和 Drei 的示例。[Drei 示例](https://github.com/pmndrs/drei) · [早期战斗截图](https://raw.githubusercontent.com/syby119/nier-mini-game/90ee973d58b2e69ecfc0a03fac93131cc2cc84c1/git_image/demo1.png)
 
 部分音效取自 Mugen87 的 NieR 项目，Pod 的日语对白取自玩家整理的原作录音。[Mugen87/nier](https://github.com/Mugen87/nier) · [日语音频档案](https://steamcommunity.com/groups/nierMnM/discussions/2/135512625246228407/?ctp=4)
 
