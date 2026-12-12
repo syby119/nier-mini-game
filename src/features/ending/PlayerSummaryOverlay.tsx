@@ -1,7 +1,7 @@
 import { stopCreditsMusic } from '@/features/audio/CreditsMusic'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { clearDonatedSlot } from '@/features/saves/endingSave'
-import { profileExists, runScore, scorePenalties } from '@/features/saves/profileSaves'
+import { profileExists, runScore } from '@/features/saves/profileSaves'
 import { returnToCover } from '@/game/battleSession'
 import { useOverlayStore } from '@/game/state/OverlayStore'
 import { NieRCustomBox } from '@/shared/ui/NieRCustomBox'
@@ -74,7 +74,6 @@ export default function PlayerSummaryOverlay() {
         <p className="text-xl">{t('congratulations')}!<br />{t('youCompleteThisGame')}!</p>
         <p className="font-semibold">{run.name}</p>
         <dl>{stats.map(([label, value]) => <div key={label} className="flex justify-between gap-4"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        <p className="text-sm">{t('saves.scoreDeductions', scorePenalties)}</p>
         {status === 'failed' && <p role="alert">{t('finale.saveError')}</p>}
         {status === 'donated' && <p role="status">{t('finale.alreadyDonated')}</p>}
       </div>
