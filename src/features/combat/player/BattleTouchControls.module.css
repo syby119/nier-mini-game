@@ -1,0 +1,90 @@
+.controls {
+  --diameter: clamp(64px, 18vmin, 90px);
+  --margin: max(18px, 3vmin);
+  position: absolute;
+  inset: 0;
+  display: none;
+  color: #e7e2cf;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  .controls {
+    display: block;
+  }
+}
+
+.controls[data-touched] {
+  display: block;
+}
+
+.stick {
+  position: absolute;
+  top: calc(100% - var(--diameter) / 2 - var(--margin) - env(safe-area-inset-bottom, 0px));
+  width: var(--diameter);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: .48;
+}
+
+.stick[data-stick=move] {
+  left: calc(var(--diameter) / 2 + var(--margin) + env(safe-area-inset-left, 0px));
+}
+
+.stick[data-stick=aim] {
+  left: calc(100% - var(--diameter) / 2 - var(--margin) - env(safe-area-inset-right, 0px));
+}
+
+.stick::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28%;
+  aspect-ratio: 1;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: #ded8c428;
+}
+
+.stick span {
+  position: absolute;
+  top: calc(100% + 2px);
+  width: 100%;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.stick[data-held] {
+  opacity: .75;
+}
+
+.stick[data-held] span {
+  visibility: hidden;
+}
+
+.pause {
+  position: absolute;
+  top: max(4px, env(safe-area-inset-top, 0px));
+  right: max(6px, env(safe-area-inset-right, 0px));
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: inherit;
+  opacity: .7;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.pause::before {
+  content: '';
+  width: 12px;
+  height: 14px;
+  border-inline: 3px solid currentColor;
+}

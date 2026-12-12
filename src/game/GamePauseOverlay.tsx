@@ -1,4 +1,5 @@
 import useAudioStore from '@/features/audio/AudioStore'
+import { activateSecondaryTouch } from '@/shared/input/activateSecondaryTouch'
 import { animated, useSpring } from '@react-spring/web'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
@@ -7,8 +8,9 @@ import useGamePauseStore from './state/GamePauseStore'
 
 const AnimatedDiv = animated('div')
 export default function GamePauseOverlay() {
-  const t = useTranslations('saves')
+  const t = useTranslations()
   const isPaused = useGamePauseStore(state => state.isPaused)
+  const setPaused = useGamePauseStore(state => state.setPaused)
   const opacityValueRef = useRef<number>(0)
   const [styles, api] = useSpring(() => ({
     from: { opacity: opacityValueRef.current },
@@ -67,8 +69,12 @@ export default function GamePauseOverlay() {
                 setAllVolume(value)
               }} />
           </div>
-          <button type="button" className="mt-8 cursor-pointer border border-current px-4 py-2 text-base"
-            onClick={returnToCover}>{t('leaveBattle')}</button>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" className="min-h-11 cursor-pointer border border-current px-4 py-2 text-base"
+              onPointerUp={activateSecondaryTouch} onClick={() => setPaused(false)}>{t('touchControls.resume')}</button>
+            <button type="button" className="min-h-11 cursor-pointer border border-current px-4 py-2 text-base"
+              onPointerUp={activateSecondaryTouch} onClick={returnToCover}>{t('saves.leaveBattle')}</button>
+          </div>
         </div>
       </div>
     </AnimatedDiv>

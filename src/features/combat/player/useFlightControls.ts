@@ -8,7 +8,10 @@ import { lerpAngle } from './heading'
 
 const flightPlane = new Plane(new Vector3(0, 1, 0), 0)
 
-export function useFlightControls() {
+type StickAxes = { x: number, y: number }
+export type TouchFlightInput = { move: StickAxes | null, aim: StickAxes | null }
+
+export function useFlightControls(touch: TouchFlightInput) {
   const [, readKeyboard] = useKeyboardControls<'forward' | 'backward' | 'left' | 'right'>()
   const aiming = useRef(false)
   const firing = useRef(false)
@@ -41,13 +44,16 @@ export function useFlightControls() {
     const pad = gamepadManager.getState()
     const axes = pad.connected ? pad.axes : {}
     // On this camera the positive world axes point left and forward.
-    const x = ((keys.right ? -1 : keys.left ? 1 : 0) - (axes['Left Stick Horizontal'] || 0)) * speed
-    const z = ((keys.backward ? -1 : keys.forward ? 1 : 0) - (axes['Left Stick Vertical'] || 0)) * speed
+    const moveX = touch.move?.x ?? ((keys.right ? 1 : keys.left ? -1 : 0) + (axes['Left Stick Horizontal'] || 0))
+    const moveY = touch.move?.y ?? ((keys.backward ? 1 : keys.forward ? -1 : 0) + (axes['Left Stick Vertical'] || 0))
+    const x = -moveX * speed
+    const z = -moveY * speed
     const moving = x !== 0 || z !== 0
-    if (moving) targetHeading.current = Math.atan2(x, z)
+    // Holding the fire pad keeps the current aim while the other thumb steers.
+    if (moving && !touch.aim) targetHeading.current = Math.atan2(x, z)
 
     let turnRate = 0.2
-    if (aiming.current) {
+    if (aiming.current && !touch.aim) {
       raycaster.setFromCamera(pointer, camera)
       if (raycaster.ray.intersectPlane(flightPlane, cursor)) {
         const position = body.translation()
@@ -55,8 +61,8 @@ export function useFlightControls() {
         turnRate = 0.8
       }
     }
-    const aimX = axes['Right Stick Horizontal'] || 0
-    const aimY = axes['Right Stick Vertical'] || 0
+    const aimX = touch.aim?.x ?? (axes['Right Stick Horizontal'] || 0)
+    const aimY = touch.aim?.y ?? (axes['Right Stick Vertical'] || 0)
     if (Math.abs(aimX) > 0.1 || Math.abs(aimY) > 0.1) {
       targetHeading.current = Math.atan2(-aimX, -aimY)
       turnRate = 0.4
@@ -69,7 +75,7 @@ export function useFlightControls() {
 
   function isFiring() {
     const { connected, buttons } = gamepadManager.getState()
-    return firing.current || (connected && (buttons.RB || buttons.R1))
+    return touch.aim !== null || firing.current || (connected && (buttons.RB || buttons.R1))
   }
 
   return { move, isFiring }

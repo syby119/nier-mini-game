@@ -4,6 +4,12 @@
     "failed": "遊戲資源載入失敗。",
     "retry": "重試"
   },
+  "touchControls": {
+    "move": "移動",
+    "fire": "按住射擊",
+    "pause": "暫停戰鬥",
+    "resume": "繼續戰鬥"
+  },
   "notice": "通知",
   "yes": "是",
   "no": "否",

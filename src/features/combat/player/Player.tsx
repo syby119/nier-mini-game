@@ -19,12 +19,12 @@ import SupportWingmen, { type SupportFormation } from './SupportWingmen'
 
 import { shootVolley } from './shootVolley'
 import { lerpAngle } from './heading'
-import { useFlightControls } from './useFlightControls'
+import { useFlightControls, type TouchFlightInput } from './useFlightControls'
 
 const moveSpeed = 0.6
 const shootingInterval = 0.0986
 
-export const Player = () => {
+export const Player = ({ touch }: { touch: TouchFlightInput }) => {
   const addNotification = useNotificationStore(state => state.addNotification)
   const setShowOverlay = useOverlayStore(state => state.setShowOverlay)
   const playerInfo = usePlayerStore(state => state.playerInfo)
@@ -34,7 +34,7 @@ export const Player = () => {
   const player = useRef<THREE.Group>(null)
   const rb = useRef<RapierRigidBody>(null)
   const formation = useRef<SupportFormation>(null)
-  const controls = useFlightControls()
+  const controls = useFlightControls(touch)
   const playerModel = usePlayerShip()
   const { nodes: playerNodes } = useGraph(playerModel)
   const playerHeader = playerNodes.Header as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
