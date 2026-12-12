@@ -5,7 +5,7 @@
   bottom: max(3.2vh, env(safe-area-inset-bottom));
   min-height: 44px;
   padding: 0 .45em;
-  color: #706a61;
+  color: var(--ink);
   background: var(--field);
   font-size: max(12px, .63em);
   font-weight: 500;
