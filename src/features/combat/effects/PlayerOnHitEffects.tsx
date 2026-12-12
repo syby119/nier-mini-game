@@ -1,3 +1,4 @@
+import { battleAssets, mediaUrl } from '@/shared/media'
 import { useFixedFrameUpdate } from '@/shared/three/useFixedFrameUpdate'
 import { useTexture } from '@react-three/drei'
 import PubSub from 'pubsub-js'
@@ -213,7 +214,7 @@ const PlayerOnHitEffectInsideExpandingRing = () => {
 export const PlayerOnHitLightningEffect = () => {
   const groupRef = useRef<any>(null)
   const lightningGroupRef = useRef<any>(null)
-  const colorMap = useTexture('/nier/texture/—Pngtree—thunder png free vector art_8133602.png')
+  const colorMap = useTexture(mediaUrl(battleAssets.hitTexture))
   const effectSpawnTime = useRef<number>(0)
   const lightningRef = useRef<any>(null)
   const lightRef = useRef<any>(null)
@@ -358,5 +359,3 @@ export const PlayerOnHitExpandingRingEffect = () => {
     <PlayerOnHitBlackHole />
   </group>
 }
-
-useTexture.preload('/nier/texture/—Pngtree—thunder png free vector art_8133602.png')

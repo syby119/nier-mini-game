@@ -1,119 +1,41 @@
-import { animated, useSpring } from '@react-spring/web'
-import { useProgress } from '@react-three/drei'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
-import systemInfoStore from './state/SystemInfoStore'
+import { useEffect, type ReactNode } from 'react'
+import { prepareScene, useSceneLoad, type MediaScene } from './gameMedia'
+import styles from './PreLoadAssetsOverlay.module.css'
 
-const AnimatedDiv = animated('div')
-export default function PreLoadAssetsOverlay() {
-  const doneInitRes = systemInfoStore((state) => state.doneInitRes)
-  const { loaded, total } = useProgress()
+type Props = { scene: MediaScene, reveal?: boolean, onRevealed?: () => void }
 
-  const [loadBackgroundStyle, loadBackgroundStyleApi] = useSpring<{
-    opacity: number
-    transform: string
-  }>(() => ({
-    opacity: 0,
-    transform: 'scale(0)',
-  }))
-  const radius = 120 // Circle radius
-  const speed = 0.035 // Rotation speed
-  const [counterPreLoadTime, setCounterPreLoadTime] = useState(3)
+export default function PreLoadAssetsOverlay({ scene, reveal = false, onRevealed }: Props) {
+  const t = useTranslations('loading')
+  const load = useSceneLoad(scene)
+  const percent = load?.percent ?? 0
 
-  const angleRef = useRef(0) // Save current angle
-  const loadRef = useRef<any>(null)
-
-  // Use react-spring to update position and rotation angle
-  const [playerStyle, playerStyledApi] = useSpring<{
-    left?: string
-    top?: string
-    transform: string
-    opacity: number
-  }>(() => ({
-    transform: `rotate(0deg)`,
-    opacity: 0,
-  }))
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      angleRef.current += speed // Update angle per frame
-      if (loadRef.current) {
-        // Get loading background image position and size
-        const loadRect = loadRef.current.getBoundingClientRect()
-        const centerX = loadRect.x + loadRect.width / 3
-        const centerY = loadRect.y + loadRect.height / 3
-
-        // Calculate plane position and rotation angle based on current angle
-        const x = centerX + radius * Math.cos(angleRef.current)
-        const y = centerY + radius * Math.sin(angleRef.current)
-        const rotation = (angleRef.current * 180) / Math.PI + 180
-        // Use react-spring to update animation
-        playerStyledApi.start({
-          left: `${x}px`,
-          top: `${y}px`,
-          transform: `rotate(${rotation}deg)`,
-        })
-        loadBackgroundStyleApi.start({
-          transform: `scale(${1 + Math.sin(angleRef.current) * 0.1})`,
-        })
-      }
-    }, 1000 / 60)
-    const updateCounter = setInterval(() => {
-      setCounterPreLoadTime((prev) => {
-        if (prev <= 1) {
-          clearInterval(updateCounter) // Clear timer here
-          return 0 // Return 0 to ensure state is not negative
-        }
-        return prev - 1 // Continue decrementing
-      })
-    }, 1000)
-
-    return () => {
-      clearInterval(timer)
-      clearInterval(updateCounter)
-    }
-  }, [loadBackgroundStyleApi, playerStyledApi])
-
-  useEffect(() => {
-    loadBackgroundStyleApi.start({
-      opacity: 1,
-      config: { duration: 1000 },
-    })
-    playerStyledApi.start({
-      opacity: 1,
-      config: { duration: 1000 },
-      delay: 1000
-    })
-  }, [loadBackgroundStyleApi, playerStyledApi])
-
-  useEffect(() => {
-    if (loaded === total && counterPreLoadTime <= 0) {
-      loadBackgroundStyleApi.start({
-        opacity: 0,
-        config: { duration: 1000 },
-        onChange: (e) => {
-          if (e.value.opacity <= 0) {
-            doneInitRes()
-          }
-        }
-      })
-      playerStyledApi.start({
-        opacity: 0,
-        config: { duration: 1000 }
-      })
-    }
-  }, [total, loaded, counterPreLoadTime, doneInitRes, loadBackgroundStyleApi, playerStyledApi])
+  useEffect(() => { prepareScene(scene) }, [scene])
 
   return (
-    <div className="w-screen h-screen flex flex-col items-center justify-center">
-      <div>
-        <AnimatedDiv style={{ position: 'absolute', ...playerStyle }}>
-          <Image src="/images/player.png" alt="player" width={64} height={64} />
-        </AnimatedDiv>
-        <AnimatedDiv style={loadBackgroundStyle} ref={loadRef}>
-          <Image src="/images/load.png" alt="loadBg" width={192} height={192} />
-        </AnimatedDiv>
+    <div className={styles.screen} data-loading-scene={scene} data-ready={reveal} aria-label={t('label')}
+      onAnimationEnd={event => {
+        if (reveal && event.target === event.currentTarget) onRevealed?.()
+      }}>
+      <div className={styles.orbit} aria-hidden="true">
+        <Image className={styles.emblem} src="/images/load.png" alt="" width={192} height={192} priority />
+        <Image className={styles.ship} src="/images/player.png" alt="" width={64} height={64} priority />
+      </div>
+      <div className={styles.status}>
+        {load?.status === 'failed' ? <>
+          <p role="alert">{t('failed')}</p>
+          <button type="button" onClick={() => prepareScene(scene, true)}>{t('retry')}</button>
+        </> : <span role="progressbar" aria-label={t('label')} aria-valuenow={percent}>{percent}%</span>}
       </div>
     </div>
   )
+}
+
+export function SceneMediaGate({ scene, canEnter = true, children }: {
+  scene: MediaScene, canEnter?: boolean, children: ReactNode
+}) {
+  const load = useSceneLoad(scene)
+  if (load?.status === 'ready' && canEnter) return children
+  return <PreLoadAssetsOverlay scene={scene} />
 }

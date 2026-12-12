@@ -4,7 +4,10 @@ import { playOpeningMusic } from '@/features/audio/OpeningMusic'
 import { playPodVoice } from '@/features/audio/PodVoice'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { startShooting } from '@/game/battleSession'
+import { isSceneReady, prepareScene, useSceneLoad } from '@/game/gameMedia'
+import PreLoadAssetsOverlay, { SceneMediaGate } from '@/game/PreLoadAssetsOverlay'
 import { useOverlayStore } from '@/game/state/OverlayStore'
+import systemInfoStore from '@/game/state/SystemInfoStore'
 import DialoguePage from '@/shared/ui/DialoguePage'
 import GameDialog from '@/shared/ui/GameDialog'
 import { useTranslations } from 'next-intl'
@@ -15,7 +18,7 @@ import styles from './OpeningCredits.module.css'
 import { openingVoices } from './OpeningDialogue'
 import StoryPrologue from './StoryPrologue'
 
-type Scene = 'prologue' | 'credits' | 'rewind' | 'ending' | 'declined' | 'battle'
+type Scene = 'prologue' | 'loadingCredits' | 'credits' | 'rewind' | 'ending' | 'declined' | 'battle'
 type Cue = 'lead' | 'incomingReport' | 'silence' | 'request' | 'contact' | number
 
 // Pod 153's first seven transmissions follow the scrolling staff roll.
@@ -30,7 +33,20 @@ function EndingCard({ ending }: { ending: 'C' | 'E' }) {
   </div>
 }
 
-export default function OpeningSequence({ fromSave = false }: { fromSave?: boolean }) {
+function BattleEntry() {
+  const started = systemInfoStore(state => state.gameStarted)
+  useEffect(() => {
+    startCreditsMusic()
+    startShooting()
+    const reset = window.setTimeout(() => {
+      if (!useOverlayStore.getState().isShowOverlay.continueOverlay) usePlayerStore.getState().respawnPlayer()
+    }, 200)
+    return () => window.clearTimeout(reset)
+  }, [])
+  return started ? <BattleRadio /> : null
+}
+
+export default function OpeningSequence({ fromSave = false, battleCanvasReady }: { fromSave?: boolean, battleCanvasReady: boolean }) {
   const t = useTranslations()
   const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : 'prologue')
   const [cue, setCue] = useState<Cue>('lead')
@@ -56,6 +72,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   useEffect(() => {
     if (fromSave) return
     openingMusic.current = playOpeningMusic()
+    prepareScene('credits')
     return () => {
       openingMusic.current?.stop()
       openingMusic.current = undefined
@@ -126,32 +143,26 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
     openingMusic.current?.stop(1.5)
     openingMusic.current = undefined
     const launch = window.setTimeout(() => {
-      startCreditsMusic()
-      startShooting()
       setCue('lead')
       setScene('battle')
     }, 12700)
     return () => window.clearTimeout(launch)
   }, [scene, setOverlay])
 
-  useEffect(() => {
-    if (scene !== 'battle') return
-    const reset = window.setTimeout(() => {
-      if (!useOverlayStore.getState().isShowOverlay.continueOverlay) usePlayerStore.getState().respawnPlayer()
-    }, 200)
-    return () => window.clearTimeout(reset)
-  }, [scene])
-
   function answer(index: number) {
     if (!question) advance()
     else if (index === 1) setScene('declined')
-    else if (cue === 'request') setCue('contact')
+    else if (cue === 'request') {
+      prepareScene('battle')
+      setCue('contact')
+    }
     else setScene('rewind')
   }
 
   const line = cue === 'request' || typeof cue === 'number' ? t(`opening.${cue}`) : ''
-  if (scene === 'battle') return <BattleRadio />
-  if (scene === 'prologue') return <StoryPrologue onFinish={() => setScene('credits')} />
+  if (scene === 'battle') return <SceneMediaGate scene="battle" canEnter={battleCanvasReady}><BattleEntry /></SceneMediaGate>
+  if (scene === 'prologue') return <StoryPrologue onFinish={() => setScene(isSceneReady('credits') ? 'credits' : 'loadingCredits')} />
+  if (scene === 'loadingCredits') return <CreditsEntrance onReady={() => setScene('credits')} />
   return (
     <GameDialog className={styles.opening} data-opening={scene} aria-label={line || 'NieR:Automata'}>
       <OpeningCredits motion={rewinding ? 'rewind' : frozen ? 'hold' : 'roll'} />
@@ -162,4 +173,9 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
           allowEarlyAdvance choices={question ? [t('yes'), t('no')] : undefined} onConfirm={answer} />}
     </GameDialog>
   )
+}
+
+function CreditsEntrance({ onReady }: { onReady: () => void }) {
+  const media = useSceneLoad('credits')
+  return <PreLoadAssetsOverlay scene="credits" reveal={media?.status === 'ready'} onRevealed={onReady} />
 }

@@ -1,3 +1,4 @@
+import { musicFiles } from '@/shared/media'
 import { loadMusicBuffer } from './gameAudio'
 
 export const beat = 60 / 74
@@ -35,8 +36,8 @@ function loopPart(audio: AudioContext, master: AudioBuffer, first: number, start
 
 export async function loadRecording(audio: AudioContext): Promise<Score> {
   const [master, layer] = await Promise.all([
-    loadMusicBuffer(audio, 'ending-e-credits.mp3'),
-    loadMusicBuffer(audio, 'ending-e-choir-layer.ogg').catch(error => {
+    loadMusicBuffer(audio, musicFiles.battle),
+    loadMusicBuffer(audio, musicFiles.choir).catch(error => {
       console.warn('Could not load the choir layer', error)
       return undefined
     }),

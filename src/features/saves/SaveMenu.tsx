@@ -1,15 +1,15 @@
 import { useMenuGamepad } from '@/shared/input/useMenuGamepad'
 import GameDialog from '@/shared/ui/GameDialog'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { createProfile, formatPlayTime, hasUnsavedRuns, loadProfiles, profileExists, profileTotals, type PlayerProfile, type ProfileHistory } from './profileSaves'
 import styles from './SaveMenu.module.css'
 
-type Props = { mode: 'new' | 'load', onBack: () => void, onLaunch: (profile: PlayerProfile) => void }
+type Props = { mode: 'new' | 'load', thumbnail: string, onBack: () => void, onLaunch: (profile: PlayerProfile) => void }
 
 const dateFormat = new Intl.DateTimeFormat('zh-HK', { year: 'numeric', month: '2-digit', day: '2-digit' })
 
-export default function SaveMenu({ mode, onBack, onLaunch }: Props) {
+export default function SaveMenu({ mode, thumbnail, onBack, onLaunch }: Props) {
   const t = useTranslations('saves')
   const [profiles, setProfiles] = useState<ProfileHistory[]>([])
   const [selectedId, setSelectedId] = useState('')
@@ -101,7 +101,8 @@ export default function SaveMenu({ mode, onBack, onLaunch }: Props) {
         </form>
       ) : (
         <div className={styles.archive}>
-          <div className={styles.slots} ref={list} aria-label={t('selectSave')}>
+          <div className={styles.slots} ref={list} aria-label={t('selectSave')}
+            style={{ '--thumbnail': `url("${thumbnail}")` } as CSSProperties}>
             {Array.from({ length: rows }, (_, index) => {
               const profile = profiles[index]
               const number = String(index + 1).padStart(2, '0')

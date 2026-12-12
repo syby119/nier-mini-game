@@ -14,8 +14,6 @@ const initSystemInfoValue: ISystemInfo = {
 
 interface SystemInfoContextType {
   systemInfo: ISystemInfo
-  initRes: boolean
-  doneInitRes: () => void
   gameStarted: boolean
   resetSystemInfo: () => void
   setCurrentPhase: (newPhase: string) => void
@@ -26,8 +24,6 @@ interface SystemInfoContextType {
 
 const systemInfoStore = create<SystemInfoContextType>()(
   subscribeWithSelector(set => ({
-    initRes: false,
-    doneInitRes: () => set({ initRes: true }),
     gameStarted: false,
     systemInfo: initSystemInfoValue,
     resetSystemInfo: () => {

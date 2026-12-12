@@ -1,12 +1,15 @@
 'use client'
-import { useEffect, useState } from 'react'
-import GameCanvas from './GameCanvas'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { useSceneLoad } from './gameMedia'
 import GameOverlays from './GameOverlays'
 
+const GameCanvas = lazy(() => import('./GameCanvas'))
+
 export default function Game() {
-  const [mounted, setMounted] = useState(false)
+  const battle = useSceneLoad('battle')
+  const [battleCanvasReady, setBattleCanvasReady] = useState(false)
+  const onBattleReady = useCallback(() => setBattleCanvasReady(true), [])
   useEffect(() => {
-    setMounted(true)
     // The ping initializes the anonymous player cookie. Offline play can still start.
     void fetch('/api/ping').catch(() => { })
   }, [])
@@ -14,8 +17,10 @@ export default function Game() {
   return (
     <main>
       <div className="fixed top-0 left-0 w-full h-full">
-        {mounted && <GameCanvas />}
-        <GameOverlays />
+        {battle?.status === 'ready' && <Suspense fallback={null}>
+          <GameCanvas onReady={onBattleReady} />
+        </Suspense>}
+        <GameOverlays battleCanvasReady={battleCanvasReady} />
       </div>
     </main>
   )

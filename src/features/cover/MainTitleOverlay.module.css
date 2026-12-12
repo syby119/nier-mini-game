@@ -30,7 +30,6 @@
   position: absolute;
   /* The strongest frames extend past the edges of the static wordmark. */
   inset: calc(-12 * var(--art-pixel));
-  --letters: url('/images/nier-title-lettering.svg');
   --letter-size: calc(600 * var(--art-pixel)) calc(72 * var(--art-pixel));
 }
 
@@ -54,9 +53,6 @@
 @supports (mask-composite: subtract) {
   @media (prefers-reduced-motion: no-preference) {
     /* One animated image keeps the removed and added strokes on the same clock. */
-    .ink {
-      --faults: url('/images/nier-title-glitch.svg');
-    }
     .ink::before {
       mask-image: var(--letters), var(--faults);
       mask-size: var(--letter-size), 100% 200%;
@@ -80,7 +76,7 @@
   top: calc(var(--gear-y) - var(--gear-radius));
   width: calc(2 * var(--gear-radius));
   aspect-ratio: 1;
-  mask-image: url('/images/nier-title-gear.svg');
+  mask-image: var(--gear);
   mask-size: 100% 100%;
   /* Starting phase and rotation period measured in the flower-field recording. */
   animation: turn 5.983s linear -695ms infinite;

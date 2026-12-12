@@ -1,3 +1,5 @@
+import { mediaUrl } from '@/shared/media'
+
 let context: AudioContext | undefined
 let musicBus: GainNode | undefined
 export const defaultAudioVolume = .3
@@ -31,9 +33,9 @@ export function setMusicVolume(next: number) {
   if (musicBus) rampGain(musicBus, volume, .025)
 }
 
-export async function loadMusicBuffer(audio: AudioContext, file: string, signal?: AbortSignal) {
-  const response = await fetch('/nier/sound/music/' + file, { signal })
-  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`)
+export async function loadMusicBuffer(audio: AudioContext, path: string, signal?: AbortSignal) {
+  const response = await fetch(mediaUrl(path), { signal })
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
   return audio.decodeAudioData(await response.arrayBuffer())
 }
 

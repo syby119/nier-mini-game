@@ -183,7 +183,7 @@ button.slot {
   align-self: start;
   aspect-ratio: 16/9;
   border: max(1px,.15vh) solid #605e50;
-  background: linear-gradient(#706c5126,#48463826), url('/images/nier_flower_field_4K.png') 50% 62% / cover;
+  background: linear-gradient(#706c5126,#48463826), var(--thumbnail) 50% 62% / cover;
   filter: sepia(.45);
 }
 

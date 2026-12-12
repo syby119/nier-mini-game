@@ -1,13 +1,19 @@
+import { mediaUrl } from '@/shared/media'
 import { Howl } from 'howler'
 import { create } from 'zustand'
 import { setCreditsDialogueLevel } from './CreditsMusic'
 import { defaultAudioVolume, setMusicVolume } from './gameAudio'
 
 function soundPool(file: string, size = 1) {
-  const voices = Array.from({ length: size }, () => new Howl({
-    src: ['/nier/sound/sfx/' + file], volume: defaultAudioVolume,
-  }))
-  return { voices, next: 0 }
+  const path = '/nier/sound/sfx/' + file
+  const voices: Howl[] = []
+  function load(volume: number) {
+    while (voices.length < size) voices.push(new Howl({
+      src: [mediaUrl(path)], format: ['ogg'], volume,
+    }))
+    return voices
+  }
+  return { path, load, voices, next: 0 }
 }
 
 const effects = {
@@ -21,6 +27,16 @@ const effects = {
 }
 type EffectName = keyof typeof effects
 const lastVoice = new WeakMap<Howl, number>()
+
+export function effectFiles(...names: EffectName[]) {
+  return names.map(name => effects[name].path)
+}
+
+export function prepareSoundEffects() {
+  for (const pool of Object.values(effects)) {
+    if (mediaUrl(pool.path) !== pool.path) pool.load(useAudioStore.getState().initVolume)
+  }
+}
 
 export const openingMusicLevel = .2
 const duckingLevels = { opening: openingMusicLevel, pod: .1 }
@@ -44,11 +60,11 @@ type AudioStore = {
   setAllVolume: (volume: number) => void
 }
 
-const useAudioStore = create<AudioStore>(set => ({
+const useAudioStore = create<AudioStore>((set, get) => ({
   initVolume: defaultAudioVolume,
   play(name) {
     const pool = effects[name]
-    const sound = pool.voices[pool.next]
+    const sound = pool.load(get().initVolume)[pool.next]
     const previous = lastVoice.get(sound)
     if (previous !== undefined && sound.playing(previous)) {
       // Fade only the displaced voice while the next hit starts immediately.

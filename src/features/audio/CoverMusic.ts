@@ -1,3 +1,4 @@
+import { musicFiles } from '@/shared/media'
 import { handOffToCredits } from './CreditsMusic'
 import { createMusicLoop, getGameAudioContext, getMusicBus, loadMusicBuffer, rampGain } from './gameAudio'
 
@@ -18,7 +19,7 @@ export function playCoverMusic(fadeOutSeconds: number) {
     if (loading || source) return
     loading = true
     try {
-      const buffer = await loadMusicBuffer(audio, 'city-ruins-quiet.mp3', signal)
+      const buffer = await loadMusicBuffer(audio, musicFiles.cover, signal)
       if (signal.aborted) return
       const track = createMusicLoop(audio, buffer, loop)
       source = track

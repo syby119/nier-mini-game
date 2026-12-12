@@ -36,3 +36,18 @@ export const openingVoices = clips.map(([file, durationMs]) => {
   const [cue, pod] = file.slice(file.lastIndexOf('/') + 1).split('_', 2)
   return { cue: Number(cue), file, speaker: pod === 'pod153' ? 'Pod 153' : 'Pod 042', durationMs }
 })
+
+// The ship appears at 1:04.17 in the finale recording. The first subtitle follows
+// 3.70 s later, after the web game's 200 ms spawn delay. Subsequent gaps
+// are measured from the preceding subtitle's exit.
+export const battleRadioLines = [
+  { gapMs: 3900, durationMs: 2876, file: '32_pod153_the_defense_program_has_initiated_a_purge.ogg' },
+  { gapMs: 970, durationMs: 4177, file: '33_pod153_if_this_continues_our_consciousness_data_will_likely_be_deleted.ogg' },
+  { gapMs: 770, durationMs: 2761, file: '34_pod042_pod042_to_pod153.ogg' },
+  { gapMs: 930, durationMs: 5969, file: '35_pod042_we_were_created_to_execute_the_android_s_project_yorha_plan.ogg' },
+  { gapMs: 600, durationMs: 2287, file: '36_pod042_we_had_no_capacity_for_emotion.ogg' },
+  { gapMs: 1230, durationMs: 4903, file: '37_pod042_but_when_we_six_were_connected_and_exchanged_information_something_happened.ogg' },
+  { gapMs: 1200, durationMs: 5545, file: '38_pod042_i_cannot_deny_the_feeling_of_something_resembling_consciousness_and_emotion_being_born.ogg' },
+  { gapMs: 470, durationMs: 2151, file: '39_pod153_unable_to_reply.ogg' },
+  { gapMs: 1070, durationMs: 7177, file: '40_pod042_perhaps_we_now_understand_that_not_everything_has_to_have_an_answer.ogg' },
+]

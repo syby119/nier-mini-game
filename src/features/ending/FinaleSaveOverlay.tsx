@@ -1,6 +1,8 @@
 import { playPodVoice } from '@/features/audio/PodVoice'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { forgetDonation, pendingDonation, rememberDonation } from '@/features/saves/endingSave'
+import { prepareScene, useSceneLoad } from '@/game/gameMedia'
+import PreLoadAssetsOverlay from '@/game/PreLoadAssetsOverlay'
 import { useOverlayStore } from '@/game/state/OverlayStore'
 import systemInfoStore from '@/game/state/SystemInfoStore'
 import DialoguePage from '@/shared/ui/DialoguePage'
@@ -20,6 +22,8 @@ export default function FinaleSaveOverlay({ message = false }: { message?: boole
   const [run] = useState(() => pending || usePlayerStore.getState().playerShareInfo)
   const [screen, setScreen] = useState<Screen>(pending ? 'upload' : 'dialogue')
   const [line, setLine] = useState(message ? 41 : 46)
+  const voiceScene = line >= 70 ? 'farewell' : line >= 46 ? 'donation' : 'message'
+  const voiceReady = useSceneLoad(voiceScene)?.status === 'ready'
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
   const overlay = message ? 'requestPlayerInfoOverlay' : 'requestPlayerInfoPhase3Overlay'
   const question = finaleQuestions.has(line)
@@ -45,7 +49,7 @@ export default function FinaleSaveOverlay({ message = false }: { message?: boole
   }, [line, run])
 
   useEffect(() => {
-    if (screen !== 'dialogue') return
+    if (screen !== 'dialogue' || !voiceReady) return
     let timer: number
     function next(delay: number) {
       if (!question) {
@@ -61,7 +65,12 @@ export default function FinaleSaveOverlay({ message = false }: { message?: boole
       window.clearTimeout(timer)
       stopVoice()
     }
-  }, [clip, screen, question, advance, text])
+  }, [clip, screen, question, advance, text, voiceReady])
+
+  useEffect(() => {
+    if (screen === 'message' || line === 45) prepareScene('donation')
+    if (screen === 'upload') prepareScene('farewell')
+  }, [screen, line])
 
   useEffect(() => {
     if (screen !== 'saving') return
@@ -83,6 +92,7 @@ export default function FinaleSaveOverlay({ message = false }: { message?: boole
     setOverlay(overlay, false)
     setOverlay('requestPlayerInfoPhase3Overlay', true)
   }} />
+  if (screen === 'dialogue' && !voiceReady) return <PreLoadAssetsOverlay scene={voiceScene} />
 
   return (
     <GameDialog className={styles.finale} data-light={light} data-finale={screen}

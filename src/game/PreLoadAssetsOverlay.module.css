@@ -1,0 +1,80 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #22201c;
+  color: #dad4c4;
+  pointer-events: auto;
+}
+
+.screen[data-ready=true] {
+  animation: reveal .65s ease-out forwards;
+}
+
+.orbit {
+  position: relative;
+  width: 192px;
+  height: 192px;
+}
+
+.emblem {
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.ship {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -32px;
+  animation: orbit 3s linear infinite;
+}
+
+.status {
+  position: absolute;
+  top: min(calc(50% + 153px), calc(100% - 4.5rem));
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: .875rem;
+}
+
+.status button {
+  margin-top: .6rem;
+  padding: .25rem 1rem;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(.95);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0turn) translateX(120px) rotate(.5turn);
+  }
+  to {
+    transform: rotate(1turn) translateX(120px) rotate(.5turn);
+  }
+}
+
+@keyframes reveal {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem, .ship {
+    animation-play-state: paused;
+  }
+  .screen[data-ready=true] {
+    animation-duration: 1ms;
+  }
+}

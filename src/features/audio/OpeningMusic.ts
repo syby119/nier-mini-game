@@ -1,9 +1,10 @@
+import { mediaUrl, musicFiles } from '@/shared/media'
 import { getGameAudioContext, getMusicBus, rampGain } from './gameAudio'
 
 export function playOpeningMusic() {
   if (typeof AudioContext === 'undefined') return
   const context = getGameAudioContext()
-  const music = new Audio('/nier/sound/music/vague-hope-cold-rain.m4a')
+  const music = new Audio(mediaUrl(musicFiles.prologue))
   const source = context.createMediaElementSource(music)
   const gain = context.createGain()
   gain.gain.value = 0

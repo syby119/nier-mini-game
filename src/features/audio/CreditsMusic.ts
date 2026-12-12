@@ -19,7 +19,7 @@ type Playback = {
 }
 
 let recording: Score | undefined
-let loading = false
+let loading: Promise<void> | undefined
 let playback: Playback | undefined
 let dialogueLevel = 1
 const dialogueFaders = new Set<GainNode>()
@@ -159,24 +159,28 @@ function removeUnlockListeners() {
   window.removeEventListener('keydown', prepareCreditsMusic)
 }
 
+export function preloadCreditsMusic() {
+  if (recording || typeof AudioContext === 'undefined') return
+  return loading ??= loadRecording(getGameAudioContext()).then(score => {
+    recording = score
+    syncPlayback()
+  }).finally(() => { loading = undefined })
+}
+
 export function prepareCreditsMusic() {
+  if (typeof AudioContext === 'undefined') return
   const audio = getGameAudioContext()
   if (audio.state !== 'running' || !recording) {
     window.addEventListener('pointerup', prepareCreditsMusic)
     window.addEventListener('keydown', prepareCreditsMusic)
   }
   if (audio.state !== 'running') void audio.resume().then(syncPlayback, () => { })
-  if (!recording && !loading) {
-    loading = true
-    void loadRecording(audio).then(buffer => {
-      recording = buffer
-      syncPlayback()
-    }).catch(error => console.warn('Could not load credits music', error)).finally(() => { loading = false })
-  }
+  void preloadCreditsMusic()?.catch(error => console.warn('Could not load credits music', error))
   syncPlayback()
 }
 
 function requestMusic(arrangement: Arrangement, offset = 0) {
+  if (typeof AudioContext === 'undefined') return
   const audio = getGameAudioContext()
   if (!playback) {
     const output = audio.createGain()

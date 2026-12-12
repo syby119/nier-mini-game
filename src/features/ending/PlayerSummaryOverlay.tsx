@@ -3,6 +3,7 @@ import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { clearDonatedSlot } from '@/features/saves/endingSave'
 import { profileExists, runScore } from '@/features/saves/profileSaves'
 import { returnToCover } from '@/game/battleSession'
+import { prepareScene } from '@/game/gameMedia'
 import { useOverlayStore } from '@/game/state/OverlayStore'
 import { NieRCustomBox } from '@/shared/ui/NieRCustomBox'
 import { useTranslations } from 'next-intl'
@@ -17,6 +18,7 @@ export default function PlayerSummaryOverlay() {
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => {
     stopCreditsMusic()
+    prepareScene('message')
     return () => window.clearTimeout(timer.current)
   }, [])
 

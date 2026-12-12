@@ -1,5 +1,6 @@
 import useAudioStore from '@/features/audio/AudioStore'
 import useGamePauseStore from '@/game/state/GamePauseStore'
+import { battleAssets, mediaUrl } from '@/shared/media'
 import { useFixedFrameUpdate } from '@/shared/three/useFixedFrameUpdate'
 import { Text } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
@@ -382,7 +383,7 @@ export const Enemy = ({
       >
         <CuboidCollider args={cuboidSize} ref={cuboidColliderRef} collisionGroups={interactionGroups(1, [])} />
         <Text
-          font={'./nier/fonts/Manrope-Light.ttf'}
+          font={mediaUrl(battleAssets.font)}
           color="#E7E2DF"
           anchorX="center"
           anchorY="middle"
