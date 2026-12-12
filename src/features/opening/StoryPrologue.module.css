@@ -1,7 +1,7 @@
 .prologue[open] {
   --field: #000;
   --ink: #f5f5f5;
-  --letter: max(16px, min(1.55vw, 2.76vh));
+  --letter: max(16px, calc(min(1.55vw, 2.76vh) * var(--game-display-scale, 1)));
   padding-top: max(16.45vh, calc(60px + env(safe-area-inset-top)));
   font-family: Manrope, "PingFang TC", "Microsoft JhengHei", sans-serif;
   animation: reveal 350ms ease-out both;

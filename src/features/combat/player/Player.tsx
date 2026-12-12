@@ -1,4 +1,5 @@
 import useAudioStore from '@/features/audio/AudioStore'
+import { useGameDisplay } from '@/game/GameDisplay'
 import useGamePauseStore from '@/game/state/GamePauseStore'
 import { useNotificationStore } from '@/game/state/NotificationStore'
 import { useOverlayStore } from '@/game/state/OverlayStore'
@@ -13,7 +14,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { PlayerMoveEffects } from '../effects/PlayerMoveEffects'
 import { PlayerOnHitExpandingRingEffect } from '../effects/PlayerOnHitEffects'
-import { playerShipScale, usePlayerShip } from './PlayerShip'
+import { usePlayerShip } from './PlayerShip'
 import usePlayerStore, { playerMaxHealth } from './PlayerStore'
 import SupportWingmen, { type SupportFormation } from './SupportWingmen'
 
@@ -24,6 +25,7 @@ import { useFlightControls, type TouchFlightInput } from './useFlightControls'
 const shootingInterval = 0.0986
 
 export const Player = ({ touch }: { touch: TouchFlightInput }) => {
+  const { scale } = useGameDisplay()
   const addNotification = useNotificationStore(state => state.addNotification)
   const setShowOverlay = useOverlayStore(state => state.setShowOverlay)
   const playerInfo = usePlayerStore(state => state.playerInfo)
@@ -124,7 +126,7 @@ export const Player = ({ touch }: { touch: TouchFlightInput }) => {
         const shotHeading = lerpAngle(heading, previousHeading.current, fraction)
         support?.update(wait, shotCenter, shotHeading, viewport.width, viewport.height)
         addCombatStats({ shootCount: 1 })
-        shootVolley(shotCenter, shotHeading, support, remaining)
+        shootVolley(shotCenter, shotHeading, support, remaining, scale)
         wait = interval
       } while (wait <= remaining)
     }
@@ -260,7 +262,7 @@ export const Player = ({ touch }: { touch: TouchFlightInput }) => {
         userData={{ type: 'player' }}
       >
         <group ref={player} position={[0, 0, 0]} name="player_rigidbody_group">
-          <primitive object={playerModel} scale={playerShipScale} />
+          <primitive object={playerModel} />
           <BallCollider
             collisionGroups={interactionGroups(0, [100, 1, 2, 3])}
             name="player_collider"

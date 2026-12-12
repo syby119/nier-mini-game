@@ -5,6 +5,10 @@ body, main {
   font-family: 'Manrope', sans-serif;
 }
 
+main {
+  --game-ui-unit: calc(min(.15625vw, .277778vh) * var(--game-display-scale, 1));
+}
+
 @font-face {
   font-family: 'Manrope';
   src: url("/nier/fonts/Manrope-VariableFont_wght.ttf") format("truetype");

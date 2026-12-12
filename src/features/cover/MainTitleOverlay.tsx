@@ -5,6 +5,7 @@ import { playCoverMusic } from '@/features/audio/CoverMusic'
 import { loadProfiles, type PlayerProfile } from '@/features/saves/profileSaves'
 import SaveMenu from '@/features/saves/SaveMenu'
 import { selectPlayer } from '@/game/battleSession'
+import { useGameDisplay } from '@/game/GameDisplay'
 import { prepareScene } from '@/game/gameMedia'
 import { useOverlayStore } from '@/game/state/OverlayStore'
 import systemInfoStore from '@/game/state/SystemInfoStore'
@@ -14,7 +15,6 @@ import { animated, useSpring } from '@react-spring/web'
 import { useDetectGPU } from '@react-three/drei'
 import { useTranslations } from 'next-intl'
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import useMedia from 'react-use/lib/useMedia'
 import cover from './MainTitleOverlay.module.css'
 import NierCoverScene from './NierCoverScene'
 
@@ -40,7 +40,7 @@ type Props = { active: boolean, image: HTMLImageElement, onFirstFrame: () => voi
 
 export default function MainTitleOverlay({ active, image, onFirstFrame }: Props) {
   const t = useTranslations('saves')
-  const touchScreen = useMedia('(pointer: coarse)')
+  const { touchScreen } = useGameDisplay()
   const [mode, setMode] = useState<Mode | null>(null)
   const [selected, setSelected] = useState<Mode>('new')
   const [hasSaves, setHasSaves] = useState(false)

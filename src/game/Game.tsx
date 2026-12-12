@@ -2,6 +2,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useSceneLoad } from './gameMedia'
 import GameOverlays from './GameOverlays'
+import GameDisplay from './GameDisplay'
 
 const GameCanvas = lazy(() => import('./GameCanvas'))
 
@@ -15,13 +16,13 @@ export default function Game() {
   }, [])
 
   return (
-    <main>
+    <GameDisplay>
       <div className="fixed top-0 left-0 w-full h-full">
         {battle?.status === 'ready' && <Suspense fallback={null}>
           <GameCanvas onReady={onBattleReady} />
         </Suspense>}
         <GameOverlays battleCanvasReady={battleCanvasReady} />
       </div>
-    </main>
+    </GameDisplay>
   )
 }

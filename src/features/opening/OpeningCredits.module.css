@@ -19,6 +19,8 @@
 }
 
 .field {
+  --unit: min(var(--game-ui-unit), calc(100vw / var(--credit-width)));
+  width: calc(var(--credit-width) * var(--unit));
   margin-inline: auto;
 }
 
@@ -155,7 +157,6 @@
 }
 
 .radio {
-  --unit: min(.15625vw, .277778vh);
   position: absolute;
   left: 4%;
   right: 4%;
@@ -163,7 +164,7 @@
   text-align: center;
   pointer-events: none;
   color: #e1e0db;
-  font-size: max(10px, calc(10 * var(--unit)));
+  font-size: max(10px, calc(10 * var(--game-ui-unit)));
   font-weight: 600;
   letter-spacing: .075em;
   text-shadow: 0 1px 3px #191918;

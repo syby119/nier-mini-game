@@ -1,4 +1,5 @@
 import type { RescueFlight, RescuePilot } from '@/features/rescue/RescueFlight'
+import { useGameDisplay } from '@/game/GameDisplay'
 import { createRef, useImperativeHandle, useMemo, useRef, type Ref, type RefObject } from 'react'
 import * as THREE from 'three'
 import { PlayerShip } from './PlayerShip'
@@ -29,6 +30,8 @@ export interface SupportFormation {
 }
 
 export default function SupportWingmen({ ref, flight }: { ref: Ref<SupportFormation>, flight: RescueFlight }) {
+  const { scale } = useGameDisplay()
+  const radius = orbitRadius * scale
   const wingmen = useMemo(() => Array.from({ length: wingmanCount }, (_, i): Wingman => ({
     state: 'waiting',
     elapsed: -firstWaveSpacing * i,
@@ -46,7 +49,7 @@ export default function SupportWingmen({ ref, flight }: { ref: Ref<SupportFormat
         const ship = wingman.ship.current
         if (!ship) return
         const angle = phase.current + fullCircle * index / wingmen.length
-        ship.position.set(orbitRadius * Math.cos(angle), 0, orbitRadius * Math.sin(angle))
+        ship.position.set(radius * Math.cos(angle), 0, radius * Math.sin(angle))
         ship.rotation.y = heading
 
         if (wingman.state !== 'ready') {
@@ -90,7 +93,7 @@ export default function SupportWingmen({ ref, flight }: { ref: Ref<SupportFormat
       ship.visible = false
       return { position, pilot: wingman.pilot }
     },
-  }), [wingmen, flight])
+  }), [wingmen, flight, radius])
 
   return (
     <group name="OtherPlayerContainer">

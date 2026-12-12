@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react'
+import { type CSSProperties, type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react'
 import { fieldWidth } from './creditDistortion'
 import { createCreditRenderer } from './creditRenderer'
 import styles from './OpeningCredits.module.css'
@@ -77,7 +77,7 @@ export default function CreditInterference({ children, motion, strip, travel, ro
     }
   }, [motion, rollDelay, strip, travel])
 
-  return <div className={styles.field} style={{ width: `calc(${fieldWidth} * var(--unit))` }}>
+  return <div className={styles.field} style={{ '--credit-width': fieldWidth } as CSSProperties}>
     {children}
     <canvas ref={canvas} className={styles.interference} aria-hidden="true" />
   </div>

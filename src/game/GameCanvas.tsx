@@ -8,8 +8,8 @@ import { KeyboardControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { useRef, useState } from 'react'
-import useMedia from 'react-use/lib/useMedia'
 import { NoToneMapping } from 'three'
+import { useGameDisplay } from './GameDisplay'
 import GamePauseSystem from './GamePauseSystem'
 import PlayTimerCounter from './PlayTimerCounter'
 import AirWall from './scene/AirWall'
@@ -35,7 +35,7 @@ export default function GameCanvas({ onReady }: { onReady: () => void }) {
   const paused = useGamePauseStore(state => state.isPaused)
   const choosingToContinue = useOverlayStore(state => state.isShowOverlay.continueOverlay)
   const postEffects = systemInfoStore((state) => state.postEffects)
-  const touchScreen = useMedia('(pointer: coarse)')
+  const { touchScreen } = useGameDisplay()
   const [dpr, setDpr] = useState(1)
   const canvas = useRef<HTMLCanvasElement>(null)
   const touch = useRef<TouchFlightInput>({ move: null, aim: null })

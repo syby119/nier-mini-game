@@ -1,5 +1,5 @@
 .scene {
-  --unit: min(0.15625vw, 0.277778vh);
+  --unit: var(--game-ui-unit);
   --ink: #deded8;
   --field: #1f1f1d;
   position: fixed;

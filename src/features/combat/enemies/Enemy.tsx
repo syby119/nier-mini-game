@@ -1,4 +1,5 @@
 import useAudioStore from '@/features/audio/AudioStore'
+import { useGameDisplay } from '@/game/GameDisplay'
 import useGamePauseStore from '@/game/state/GamePauseStore'
 import { battleAssets, mediaUrl } from '@/shared/media'
 import { useFixedFrameUpdate } from '@/shared/three/useFixedFrameUpdate'
@@ -39,7 +40,7 @@ export const Enemy = ({
   const enemyRef = useRef<any>(null)
   const textRef = useRef<any>(null)
   const cuboidColliderRef = useRef<any>(null)
-  const [cuboidSize, setCuboidSize] = useState<[number, number, number]>([0, 0, 0])
+  const [textBounds, setTextBounds] = useState<[number, number, number]>([0, 0, 0])
   const changeTextColorTime = useRef<{ value: number, enable: boolean }>({
     value: 0,
     enable: false
@@ -64,6 +65,10 @@ export const Enemy = ({
   const scrolling = castCredit === 'role' || castCredit === 'performer'
   const castTime = useRef(-(spawnDelay || 0))
   const { viewport, size } = useThree()
+  const { scale } = useGameDisplay()
+  const room = viewport.width / 2 - Math.abs(initPosition.x)
+  const textScale = textBounds[0] ? Math.min(scale, Math.max(1, room / textBounds[0])) : scale
+  const cuboidSize: [number, number, number] = [textBounds[0] * textScale, textBounds[1] * textScale, textBounds[2]]
   const spawnEffect = useRef<boolean>(false)
   const isPause = useGamePauseStore(state => state.isPaused)
   const tempTimerRef = useRef<{
@@ -94,7 +99,7 @@ export const Enemy = ({
       // 每次都减少 size.x 的一半，是因为文字的锚点是在中心的
       size.x = size.x / 2 + 0.02
       size.y = size.y / 2 + 0.02
-      setCuboidSize([size.x, size.y, 0.01])
+      setTextBounds([size.x, size.y, 0.01])
     }
   }
 
@@ -102,12 +107,16 @@ export const Enemy = ({
     const center = enemyRef.current.translation()
     const geometry = textRef.current.geometry
     geometry.computeBoundingBox()
-    const halfWidth = geometry.boundingBox.getSize(new THREE.Vector3()).x / 2
+    const halfWidth = geometry.boundingBox.getSize(new THREE.Vector3()).x * textScale / 2
     ports.forEach(({ mount }, index) => {
       const offset = mount === 'Left' ? -halfWidth : mount === 'Right' ? halfWidth : 0
       portMeshes.current[index]?.position.set(center.x + offset, center.y, center.z)
     })
   }
+
+  useEffect(() => {
+    if (movedToInitPosition.current && enemyRef.current && textRef.current) positionGunPorts()
+  }, [textScale])
 
   const handleTextChangeColor = () => {
     textRef.current.color = '#B9A186'
@@ -305,13 +314,13 @@ export const Enemy = ({
   }
 
   useEffect(() => {
-    if (cuboidSize.some((e) => e == 0)) return
+    if (textBounds.some((e) => e == 0)) return
     if (castCredit) return
     if (enemyRef.current && textRef.current) {
       changeEnemyColliderGroup([])
       moveToInitPosition()
     }
-  }, [cuboidSize, spawnDelayReady()])
+  }, [textBounds, spawnDelayReady()])
 
   useEffect(() => {
     if (castCredit) return
@@ -388,6 +397,7 @@ export const Enemy = ({
           anchorX="center"
           anchorY="middle"
           fontSize={fontSize}
+          scale={textScale}
           textAlign="center"
           ref={textRef}
           onSync={TextBoundingUpdate}

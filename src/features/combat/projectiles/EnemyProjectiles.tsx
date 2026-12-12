@@ -1,6 +1,7 @@
+import { useGameDisplay } from '@/game/GameDisplay'
 import useGamePauseStore from '@/game/state/GamePauseStore'
 import { useFixedFrameUpdate } from '@/shared/three/useFixedFrameUpdate'
-import { InstancedRigidBodies, interactionGroups, type CollisionEnterPayload, type RapierRigidBody } from '@react-three/rapier'
+import { CuboidCollider, InstancedRigidBodies, interactionGroups, type CollisionEnterPayload, type RapierRigidBody } from '@react-three/rapier'
 import PubSub from 'pubsub-js'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Vector3 } from 'three'
@@ -10,10 +11,13 @@ import { enemyProjectileEvents, type EnemyProjectileKind, type EnemyShot } from 
 const poolSize = 200
 const speed = 0.5
 const maxRange = 3
+const diameter = 0.1
+const shotColliders = [<CuboidCollider key="shot" args={[diameter / 2, diameter / 2, 0]} rotation={[-Math.PI / 2, 0, 0]} />]
 const zeroVelocity = { x: 0, y: 0, z: 0 }
 const identityRotation = { x: 0, y: 0, z: 0, w: 1 }
 
 export default function EnemyProjectiles({ kind }: { kind: EnemyProjectileKind }) {
+  const { scale } = useGameDisplay()
   const type = 'enemy_' + kind + '_projectile'
   const normal = kind === 'normal'
   const bodies = useRef<RapierRigidBody[]>([])
@@ -77,10 +81,10 @@ export default function EnemyProjectiles({ kind }: { kind: EnemyProjectileKind }
 
   return (
     <InstancedRigidBodies ref={bodies} name={type + '_rigid_bodies'} instances={instances}
-      collisionGroups={interactionGroups(normal ? 2 : 3, [0])} gravityScale={0}
+      colliders={false} colliderNodes={shotColliders} collisionGroups={interactionGroups(normal ? 2 : 3, [0])} gravityScale={0}
       onCollisionEnter={onHit} type="kinematicVelocity">
       <instancedMesh args={[undefined, undefined, poolSize]} frustumCulled={false} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.1, 0.1]} />
+        <planeGeometry args={[diameter * scale, diameter * scale]} />
         <shaderMaterial vertexShader={vertexShader} {...enemyProjectileMaterials[kind]} transparent />
       </instancedMesh>
     </InstancedRigidBodies>

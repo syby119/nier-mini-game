@@ -1,14 +1,17 @@
+import { useGameDisplay } from '@/game/GameDisplay'
 import { battleAssets, mediaUrl } from '@/shared/media'
 import { useGLTF } from '@react-three/drei'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { SkinnedMesh } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-export const playerShipScale: [number, number, number] = [2, 3, 2]
-
 export function usePlayerShip() {
+  const { scale } = useGameDisplay()
   const { scene } = useGLTF(mediaUrl(battleAssets.ship))
   const ship = useMemo(() => clone(scene), [scene])
+  useLayoutEffect(() => {
+    ship.scale.set(2 * scale, 3 * scale, 2 * scale)
+  }, [ship, scale])
   useEffect(() => () => {
     ship.traverse(part => {
       if (part instanceof SkinnedMesh) part.skeleton.dispose()
@@ -19,5 +22,5 @@ export function usePlayerShip() {
 
 export function PlayerShip() {
   const ship = usePlayerShip()
-  return <primitive object={ship} scale={playerShipScale} />
+  return <primitive object={ship} />
 }

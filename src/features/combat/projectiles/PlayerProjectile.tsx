@@ -1,5 +1,6 @@
+import { useGameDisplay } from '@/game/GameDisplay'
 import { useFixedFrameUpdate } from '@/shared/three/useFixedFrameUpdate'
-import { type CollisionEnterPayload, InstancedRigidBodies, interactionGroups, RapierRigidBody, vec3 } from '@react-three/rapier'
+import { type CollisionEnterPayload, CuboidCollider, InstancedRigidBodies, interactionGroups, RapierRigidBody, vec3 } from '@react-three/rapier'
 import PubSub from 'pubsub-js'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -9,8 +10,12 @@ import type { PlayerShot } from './projectileEvents'
 // Keep complete volleys in flight across the visible arena, even from opposite corners.
 const PLAYER_PROJECTILE_COUNT = 7 * 32
 const maxRange = 5
+const shotLength = 0.11
+const shotWidth = 0.028
+const shotColliders = [<CuboidCollider key="shot" args={[shotLength / 2, shotWidth / 2, shotWidth / 2]} />]
 
 export default function PlayerProjectile() {
+  const { scale } = useGameDisplay()
   const projectileRigidBodies = useRef<RapierRigidBody[]>([])
   const projectilesIndex = useRef(-1)
   const addCombatStats = usePlayerStore(state => state.addCombatStats)
@@ -88,6 +93,7 @@ export default function PlayerProjectile() {
       name="player_projectile_rigid_bodies"
       ref={projectileRigidBodies}
       instances={playerInstances}
+      colliders={false} colliderNodes={shotColliders}
       collisionGroups={interactionGroups(0, [1, 2, 101])}
       gravityScale={0}
       enabledRotations={[false, false, false]}
@@ -96,7 +102,7 @@ export default function PlayerProjectile() {
       onCollisionEnter={onHit}
     >
       <instancedMesh args={[undefined, undefined, PLAYER_PROJECTILE_COUNT]} frustumCulled={false}>
-        <boxGeometry args={[0.11, 0.028, 0.028]} />
+        <boxGeometry args={[shotLength * scale, shotWidth * scale, shotWidth * scale]} />
         <meshStandardMaterial color={'#D8B589'} emissive={'#D8B589'} emissiveIntensity={2} />
       </instancedMesh>
     </InstancedRigidBodies>

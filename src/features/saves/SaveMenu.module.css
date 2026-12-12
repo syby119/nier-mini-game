@@ -14,7 +14,7 @@ dialog.screen {
   background-image: radial-gradient(ellipse at 50% 46%, transparent 44%, #54534129 100%),
     repeating-linear-gradient(0deg, transparent 0 2px, #5d5a4810 2.5px 3px),
     repeating-linear-gradient(90deg, transparent 0 2px, #817d6810 2.5px 3px);
-  font: 500 clamp(13px, 1.65vh, 36px)/1.5 Manrope, "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font: 500 clamp(13px, calc(max(1.65vh, 9px) * var(--game-display-scale, 1)), 36px)/1.5 Manrope, "Microsoft JhengHei", "PingFang TC", sans-serif;
 }
 
 .screen[data-launching=true] {

@@ -4,7 +4,7 @@
   --active: #a96255;
   background: #0b0905;
   color: var(--paper);
-  font: 500 clamp(12px, 2.55vh, 56px)/1.4 Manrope, "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font: 500 clamp(12px, calc(2.55vh * var(--game-display-scale, 1)), 56px)/1.4 Manrope, "Microsoft JhengHei", "PingFang TC", sans-serif;
 }
 
 .preview {
