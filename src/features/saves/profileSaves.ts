@@ -11,18 +11,24 @@ export type PlayerProfile = { id: string, name: string, createdAt: number }
 export type RunRecord = {
   startedAt: number, updatedAt: number, outcome: RunOutcome,
   score: number, enemiesDefeated: number | null, playerTime: number, shootCount: number,
-  shootHitCount: number, onHitCount: number, deathCount: number, retryCount: number,
+  shootHitCount: number, onHitCount: number, supportSavesLost?: number, deathCount: number, retryCount: number,
 }
 export type ProfileHistory = PlayerProfile & { runs: RunRecord[] }
 
 const pendingRuns = new Map<string, RunRecord>()
 
+export const scorePenalties = { bodyHit: 250, supportSave: 1000 } as const
+
 function count(value?: number) {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0
 }
 
-export function runScore(stats: Pick<EndingSave, 'points' | 'onHitCount' | 'retryCount'>) {
-  return Math.max(0, count(stats.points) - count(stats.onHitCount) - count(stats.retryCount))
+export function runScore(stats: Pick<EndingSave, 'points' | 'onHitCount' | 'supportSavesLost' | 'retryCount'>) {
+  const points = count(stats.points)
+  const hits = count(stats.onHitCount)
+  // Preserve scores for completed saves from before hits and support losses were counted separately.
+  if (stats.supportSavesLost == null) return Math.max(0, points - hits - count(stats.retryCount))
+  return Math.max(0, points - hits * scorePenalties.bodyHit - count(stats.supportSavesLost) * scorePenalties.supportSave)
 }
 
 export function formatPlayTime(seconds: number) {
@@ -46,6 +52,7 @@ export function recordStats(stats: EndingSave, startedAt: number, outcome: RunOu
     enemiesDefeated: Number.isFinite(stats.enemiesDefeated) ? count(stats.enemiesDefeated) : null,
     playerTime: count(stats.playerTime), shootCount: count(stats.shootCount),
     shootHitCount: count(stats.shootHitCount), onHitCount: count(stats.onHitCount),
+    supportSavesLost: stats.supportSavesLost == null ? undefined : count(stats.supportSavesLost),
     deathCount: count(stats.deathCount), retryCount: count(stats.retryCount),
   }
 }

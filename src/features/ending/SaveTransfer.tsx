@@ -50,7 +50,11 @@ export default function SaveTransfer({ run, onComplete, onKeep }: TransferProps)
   const sections = ['records', 'battle', 'messages', 'slots']
   const rows = [
     [[t('score'), runScore(run)], [t('time'), Math.floor(run.playerTime / 60) + ':' + String(Math.floor(run.playerTime % 60)).padStart(2, '0')], [t('reTryCount'), run.retryCount]],
-    [[t('shootCount'), run.shootCount], [t('shootHitCount'), run.shootHitCount], [t('onHitCount'), run.onHitCount]],
+    [
+      [t('shootCount'), run.shootCount], [t('shootHitCount'), run.shootHitCount],
+      [t(run.supportSavesLost == null ? 'saves.legacyHits' : 'saves.bodyHits'), run.onHitCount ?? '—'],
+      [t('saves.supportSavesLost'), run.supportSavesLost ?? '—'],
+    ],
     [[t('message'), run.content || '—'], [t('region'), run.region || '—']],
     [[run.name, 'Ending E'], [t('finale.empty'), ''], [t('finale.empty'), '']],
   ]

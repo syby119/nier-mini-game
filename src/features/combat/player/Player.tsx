@@ -17,7 +17,7 @@ import * as THREE from 'three'
 import { PlayerMoveEffects } from '../effects/PlayerMoveEffects'
 import { PlayerOnHitExpandingRingEffect } from '../effects/PlayerOnHitEffects'
 import { playerShipScale, usePlayerShip } from './PlayerShip'
-import usePlayerStore from './PlayerStore'
+import usePlayerStore, { playerMaxHealth } from './PlayerStore'
 import SupportWingmen, { type SupportFormation } from './SupportWingmen'
 
 import { shootVolley } from './shootVolley'
@@ -177,6 +177,7 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
     PubSub.publish('startOnHitCameraEffect', {})
 
     if (loss) {
+      addCombatStats({ supportSavesLost: 1 })
       playAudio('playerExplode')
       PubSub.publish('startPlayerDeathEffect', { position: loss.position })
       PubSub.publish('playerOnHitEffect', { position: loss.position })
@@ -200,7 +201,7 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
       return
     }
 
-    const side = playerHealth === 3 ? 'L' : 'R'
+    const side = playerHealth === playerMaxHealth ? 'L' : 'R'
     playerNodes[side + '_MOMO_1'].visible = false
     playerNodes[side + '_ASHI'].visible = false
     PubSub.publish('playerOnHitEffect', { position })

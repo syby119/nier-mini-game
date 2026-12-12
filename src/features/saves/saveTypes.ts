@@ -10,5 +10,7 @@ export interface EndingSave {
   shootCount: number
   shootHitCount: number
   onHitCount: number
+  // Older saves only have onHitCount, which may already include support losses.
+  supportSavesLost?: number
   retryCount: number
 }

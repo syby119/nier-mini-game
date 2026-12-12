@@ -1,6 +1,6 @@
 import { stopCreditsMusic } from '@/features/audio/CreditsMusic'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
-import { runScore } from '@/features/saves/profileSaves'
+import { runScore, scorePenalties } from '@/features/saves/profileSaves'
 import { useOverlayStore } from '@/game/state/OverlayStore'
 import { NieRCustomBox } from '@/shared/ui/NieRCustomBox'
 import { useTranslations } from 'next-intl'
@@ -45,7 +45,8 @@ export default function PlayerSummaryOverlay() {
     [t('score'), runScore(run)], [t('time'), minutes + ':' + seconds],
     [t('saves.defeated'), run.enemiesDefeated],
     [t('shootCount'), run.shootCount], [t('shootHitCount'), run.shootHitCount],
-    [t('onHitCount'), run.onHitCount], [t('reTryCount'), run.retryCount],
+    [t('saves.bodyHits'), run.onHitCount], [t('saves.supportSavesLost'), run.supportSavesLost],
+    [t('reTryCount'), run.retryCount],
   ]
   return (
     <NieRCustomBox disableGamePad buttonDisabled={status === 'saving' || status === 'closing'}
@@ -55,6 +56,7 @@ export default function PlayerSummaryOverlay() {
         <p className="text-xl">{t('congratulations')}!<br />{t('youCompleteThisGame')}!</p>
         <p className="font-semibold">{run.name}</p>
         <dl>{stats.map(([label, value]) => <div key={label} className="flex justify-between gap-4"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <p className="text-sm">{t('saves.scoreDeductions', scorePenalties)}</p>
         {status === 'failed' && <p role="alert">{t('finale.saveError')}</p>}
       </div>
     </NieRCustomBox>

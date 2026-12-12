@@ -10,6 +10,7 @@ export interface RunStats {
   shootCount: number
   shootHitCount: number
   onHitCount: number
+  supportSavesLost?: number
 }
 
 interface MessageRow {

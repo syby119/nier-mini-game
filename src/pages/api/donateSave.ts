@@ -14,9 +14,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!Number.isFinite(value) || value < 0 || !Number.isSafeInteger(Math.floor(value))) return res.status(400).end()
     stats[key] = Math.floor(value)
   }
-  if (req.body.enemiesDefeated !== undefined) {
-    if (!Number.isSafeInteger(req.body.enemiesDefeated) || req.body.enemiesDefeated < 0) return res.status(400).end()
-    stats.enemiesDefeated = req.body.enemiesDefeated
+  for (const key of ['enemiesDefeated', 'supportSavesLost'] as const) {
+    const value = req.body[key]
+    if (value === undefined) continue
+    if (!Number.isSafeInteger(value) || value < 0) return res.status(400).end()
+    stats[key] = value
   }
   if (!await donateSave(id, stats)) return res.status(404).end()
   res.setHeader('Set-Cookie', 'gameClear=1; Path=/; SameSite=Lax; Max-Age=31536000')

@@ -9,7 +9,6 @@
   "time": "時間",
   "shootCount": "射擊次數",
   "shootHitCount": "擊中次數",
-  "onHitCount": "被擊中次數",
   "reTryCount": "重試次數",
   "message": "信息",
   "region": "地區",
@@ -90,6 +89,10 @@
     "outcome": "結果",
     "score": "分數",
     "defeated": "擊破",
+    "bodyHits": "本體受擊",
+    "supportSavesLost": "支援存檔損失",
+    "legacyHits": "舊版受擊紀錄",
+    "scoreDeductions": "本體每次受擊扣 {bodyHit, number} 分，每損失一份支援存檔扣 {supportSave, number} 分。重試只記次數。",
     "unfinished": "未完成",
     "retired": "中途退出",
     "cleared": "已通關"

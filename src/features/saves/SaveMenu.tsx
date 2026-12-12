@@ -138,10 +138,16 @@ export default function SaveMenu({ mode, onBack, onLaunch }: Props) {
             </dl>
             <h4>{t('history')}</h4>
             {selected.runs.length ? <div className={styles.history} data-history tabIndex={0}>
-              <table><thead><tr><th>{t('round')}</th><th>{t('outcome')}</th><th>{t('score')}</th><th>{t('defeated')}</th><th>{t('duration')}</th></tr></thead>
+              <table><thead><tr>
+                <th>{t('round')}</th><th>{t('outcome')}</th><th>{t('score')}</th><th>{t('defeated')}</th>
+                <th>{t('bodyHits')}</th><th>{t('supportSavesLost')}</th><th>{t('duration')}</th>
+              </tr></thead>
                 <tbody>{selected.runs.map((run, i) => <tr key={selected.runs.length - i}>
                   <td>{String(selected.runs.length - i).padStart(2, '0')}</td><td>{t(run.outcome)}</td>
                   <td>{run.score.toLocaleString('zh-HK')}</td><td>{run.enemiesDefeated?.toLocaleString('zh-HK') ?? '—'}</td>
+                  {run.supportSavesLost == null
+                    ? <td colSpan={2}>{t('legacyHits')} {run.onHitCount?.toLocaleString('zh-HK') ?? '—'}</td>
+                    : <><td>{run.onHitCount.toLocaleString('zh-HK')}</td><td>{run.supportSavesLost.toLocaleString('zh-HK')}</td></>}
                   <td>{formatPlayTime(run.playerTime).replace(/^00:/, '')}</td>
                 </tr>)}</tbody></table>
             </div> : <p className={styles.noHistory}>{t('noHistory')}</p>}

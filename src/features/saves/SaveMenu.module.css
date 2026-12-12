@@ -299,7 +299,7 @@ button.slot {
 
 .history {
   max-height: 19vh;
-  overflow-y: auto;
+  overflow: auto;
 }
 
 .history table {
@@ -316,6 +316,7 @@ button.slot {
 
 .history th, .history td {
   padding: .35em .15em;
+  white-space: nowrap;
 }
 
 .history :is(th,td):nth-child(n+3) {

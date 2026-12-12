@@ -10,9 +10,11 @@ interface PlayerInfo {
   rescuePilots?: string[]
 }
 
+type ActiveRun = EndingSave & { supportSavesLost: number }
+
 interface PlayerStore {
   playerInfo: PlayerInfo
-  playerShareInfo: EndingSave
+  playerShareInfo: ActiveRun
   setPlayerHealth: (newHealth: number) => void
   resetPlayerInfo: () => void
   resetPlayerShareInfo: () => void
@@ -20,17 +22,19 @@ interface PlayerStore {
   setPlayerToDeath: () => void
   addCombatStats: (delta: Partial<Record<CombatCounter, number>>) => void
   respawnPlayer: () => void
-  setPlayerShareInfo: (newShareInfo: Partial<EndingSave>) => void
+  setPlayerShareInfo: (newShareInfo: Partial<ActiveRun>) => void
 }
 
-type CombatCounter = 'points' | 'enemiesDefeated' | 'shootCount' | 'shootHitCount' | 'onHitCount'
+type CombatCounter = 'points' | 'enemiesDefeated' | 'shootCount' | 'shootHitCount' | 'onHitCount' | 'supportSavesLost'
+
+export const playerMaxHealth = 3
 
 const initValue: PlayerInfo = {
-  playerHealth: 3,
+  playerHealth: playerMaxHealth,
   needOtherPlayerHelp: false,
 }
 
-const initShareValue: EndingSave = {
+const initShareValue: ActiveRun = {
   name: 'player',
   content: '',
   region: '',
@@ -41,6 +45,7 @@ const initShareValue: EndingSave = {
   shootCount: 0,
   shootHitCount: 0,
   onHitCount: 0,
+  supportSavesLost: 0,
   retryCount: 0,
 }
 
@@ -92,7 +97,7 @@ const usePlayerStore = create<PlayerStore>()(
       PubSub.publish('setDisablePlayerMove', false)
       PubSub.publish('setPlayerVisibleModel', true)
       set((state) => ({
-        playerInfo: { ...state.playerInfo, playerHealth: 3 },
+        playerInfo: { ...state.playerInfo, playerHealth: playerMaxHealth },
       }))
     },
 
@@ -106,7 +111,7 @@ const usePlayerStore = create<PlayerStore>()(
       })
     },
 
-    setPlayerShareInfo: (newShareInfo: Partial<EndingSave>) => {
+    setPlayerShareInfo: (newShareInfo) => {
       set((state) => ({
         playerShareInfo: { ...state.playerShareInfo, ...newShareInfo },
       }))
