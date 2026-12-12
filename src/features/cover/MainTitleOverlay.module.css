@@ -131,11 +131,17 @@
   background: linear-gradient(90deg, transparent, #fff9e7 15%, #fff9e7 85%, transparent);
 }
 
-.menu button[data-selected=true]::after {
+.menu button:disabled {
+  color: #aaa8a3;
+  opacity: .65;
+  cursor: default;
+}
+
+.menu button:enabled[data-selected=true]::after {
   opacity: 1;
 }
 
-.menu button[data-selected=true] {
+.menu button:enabled[data-selected=true] {
   background: linear-gradient(90deg, transparent, #4944385c, transparent);
 }
 

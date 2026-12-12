@@ -3,7 +3,7 @@
 import useAudioStore from '@/features/audio/AudioStore'
 import { playCoverMusic } from '@/features/audio/CoverMusic'
 import { prepareCreditsMusic, startCreditsMusic } from '@/features/audio/CreditsMusic'
-import type { PlayerProfile } from '@/features/saves/profileSaves'
+import { loadProfiles, type PlayerProfile } from '@/features/saves/profileSaves'
 import SaveMenu from '@/features/saves/SaveMenu'
 import { selectPlayer, startShooting } from '@/game/battleSession'
 import { useOverlayStore } from '@/game/state/OverlayStore'
@@ -24,12 +24,25 @@ export default function MainTitleOverlay() {
   const t = useTranslations('saves')
   const [mode, setMode] = useState<Mode | null>(null)
   const [selected, setSelected] = useState<Mode>('new')
+  const [hasSaves, setHasSaves] = useState(false)
   const menu = useRef<HTMLElement>(null)
   const starting = useRef<Mode | null>(null)
   const { tier } = useDetectGPU()
   const [styles, api] = useSpring(() => ({
     from: { mainTitle: 0 }, to: { mainTitle: 1 }, config: { duration: 1000 },
   }))
+
+  useEffect(() => {
+    function refresh() {
+      let available = false
+      try { available = loadProfiles().length > 0 } catch { /* Storage can be unavailable. */ }
+      setHasSaves(available)
+      if (!available) setSelected('new')
+    }
+    refresh()
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [])
 
   useEffect(() => {
     const stop = playCoverMusic(exitDurationMs / 1000)
@@ -47,7 +60,7 @@ export default function MainTitleOverlay() {
   }, [tier])
 
   function open(item: Mode) {
-    if (starting.current) return
+    if (starting.current || (item === 'load' && !hasSaves)) return
     // Decode the next score while the player names or selects a save.
     if (typeof AudioContext !== 'undefined') prepareCreditsMusic()
     useAudioStore.getState().play('buttonClick')
@@ -55,7 +68,7 @@ export default function MainTitleOverlay() {
     setMode(item)
   }
   function move() {
-    const next = selected === 'new' ? 'load' : 'new'
+    const next = selected === 'new' && hasSaves ? 'load' : 'new'
     setSelected(next)
     menu.current?.querySelector<HTMLButtonElement>(`[data-mode="${next}"]`)?.focus()
   }
@@ -79,7 +92,7 @@ export default function MainTitleOverlay() {
     }
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
-  }, [mode, selected])
+  }, [mode, selected, hasSaves])
 
   function launch(profile: PlayerProfile) {
     if (starting.current || !mode) return
@@ -109,7 +122,8 @@ export default function MainTitleOverlay() {
       <nav ref={menu} className={cover.menu} aria-label={t('mainMenu')}>
         {(['new', 'load'] as const).map(item =>
           <button key={item} type="button" data-mode={item} data-selected={selected === item}
-            onFocus={() => setSelected(item)} onPointerMove={() => setSelected(item)} onClick={() => open(item)}>
+            disabled={item === 'load' && !hasSaves} onFocus={() => setSelected(item)}
+            onPointerMove={event => { if (!event.currentTarget.disabled) setSelected(item) }} onClick={() => open(item)}>
             {t(item)}
           </button>)}
       </nav>
