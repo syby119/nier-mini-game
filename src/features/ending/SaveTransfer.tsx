@@ -1,9 +1,10 @@
-import { removeDonatedProfile, runScore } from '@/features/saves/profileSaves'
+import { clearDonatedSlot } from '@/features/saves/endingSave'
+import { runScore } from '@/features/saves/profileSaves'
 import type { EndingSave } from '@/features/saves/saveTypes'
 import DialoguePage from '@/shared/ui/DialoguePage'
 import GameDialog from '@/shared/ui/GameDialog'
 import { useTranslations } from 'next-intl'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './FinaleSaveOverlay.module.css'
 
 interface TransferProps {
@@ -14,24 +15,32 @@ interface TransferProps {
 
 export default function SaveTransfer({ run, onComplete, onKeep }: TransferProps) {
   const t = useTranslations()
-  const [transfer, setTransfer] = useState<'sending' | 'confirmed' | 'failed'>('sending')
+  const [transfer, setTransfer] = useState<'sending' | 'confirmed' | 'failed' | 'cleanupFailed'>('sending')
   const [attempt, setAttempt] = useState(0)
   const [page, setPage] = useState(0)
+  const uploaded = useRef<EndingSave | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     async function upload() {
-      try {
-        const res = await fetch('/api/donateSave', {
-          method: 'POST', signal: controller.signal,
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(run)
-        })
-        if (!res.ok || (await res.json()).uploaded !== true) throw new Error('Upload incomplete')
-        if (!controller.signal.aborted) {
-          if (run.profileId) removeDonatedProfile(run.profileId)
-          setTransfer('confirmed')
+      if (uploaded.current !== run) {
+        try {
+          const res = await fetch('/api/donateSave', {
+            method: 'POST', signal: controller.signal,
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(run)
+          })
+          if (!res.ok || (await res.json()).uploaded !== true) throw new Error('Upload incomplete')
+          if (controller.signal.aborted) return
+          uploaded.current = run
+        } catch {
+          if (!controller.signal.aborted) setTransfer('failed')
+          return
         }
+      }
+      try {
+        clearDonatedSlot(run)
+        setTransfer('confirmed')
       } catch {
-        if (!controller.signal.aborted) setTransfer('failed')
+        setTransfer('cleanupFailed')
       }
     }
     void upload()
@@ -58,10 +67,14 @@ export default function SaveTransfer({ run, onComplete, onKeep }: TransferProps)
     [[t('message'), run.content || '—'], [t('region'), run.region || '—']],
     [[run.name, 'Ending E'], [t('finale.empty'), ''], [t('finale.empty'), '']],
   ]
-  const label = t(transfer === 'failed' ? 'finale.failed' : transfer === 'confirmed' ? 'finale.saved' : 'finale.sending')
+  const label = t({ failed: 'finale.failed', cleanupFailed: 'finale.cleanupFailed', confirmed: 'finale.saved', sending: 'finale.sending' }[transfer])
+  function retry() {
+    setTransfer('sending')
+    setAttempt(value => value + 1)
+  }
   return (
     <GameDialog className={styles.finale} data-finale="upload" aria-label={label}>
-      {transfer !== 'failed' && (
+      {(transfer === 'sending' || transfer === 'confirmed') && (
         <div className={styles.archive} key={page} data-confirmed={transfer === 'confirmed'}>
           <div className={styles.tabs}>{sections.map((s, i) => <span key={s} data-active={page === i}>{t('finale.' + s)}</span>)}</div>
           <h2>{page === 3 ? 'LOAD GAME' : t('finale.' + sections[page])}</h2>
@@ -70,10 +83,8 @@ export default function SaveTransfer({ run, onComplete, onKeep }: TransferProps)
         </div>
       )}
       {transfer === 'failed' && <DialoguePage line={t('finale.failed')} duration={400}
-        choices={[t('finale.retry'), t('finale.keep')]} onConfirm={index => {
-          if (index === 1) onKeep()
-          else { setTransfer('sending'); setAttempt(value => value + 1) }
-        }} />}
+        choices={[t('finale.retry'), t('finale.keep')]} onConfirm={index => index === 1 ? onKeep() : retry()} />}
+      {transfer === 'cleanupFailed' && <DialoguePage line={label} duration={400} onConfirm={retry} />}
     </GameDialog>
   )
 }

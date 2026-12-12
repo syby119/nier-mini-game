@@ -1,7 +1,7 @@
 import { joinCreditsChoir, prepareRescueRefrain } from '@/features/audio/CreditsMusic'
 import { getRetryPhase } from '@/features/combat/enemies/waves/EnemyData'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
-import { getRescuePilots, useNetworkStore } from '@/features/community/NetworkStore'
+import { useNetworkStore } from '@/features/community/NetworkStore'
 import { finishBattle, returnToCover } from '@/game/battleSession'
 import { useOverlayStore } from '@/game/state/OverlayStore'
 import systemInfoStore from '@/game/state/SystemInfoStore'
@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl'
 import PubSub from 'pubsub-js'
 import { useEffect, useRef, useState } from 'react'
 import DeathMessages from './DeathMessages'
+import { RescueFlight } from './RescueFlight'
 
 const questions = [
   { key: 'giveUpMsg1', duration: 400 },
@@ -31,7 +32,7 @@ export default function ContinueOverlay() {
   const [stage, setStage] = useState<Stage>('burst')
   const [showMessages, setShowMessages] = useState(true)
   const [rescuer, setRescuer] = useState('')
-  const pilots = useRef<string[]>([])
+  const offerFlight = useRef<RescueFlight | null>(null)
   const outcome = useRef<Outcome>('retry')
   const setShowOverlay = useOverlayStore(state => state.setShowOverlay)
   const question = questions[(deathCount - 1) % questions.length]
@@ -41,6 +42,10 @@ export default function ContinueOverlay() {
   useEffect(() => {
     const network = useNetworkStore.getState()
     if (!network.isConnectedToNetwork) void network.fetchOnlineData()
+    return () => {
+      void offerFlight.current?.close()
+      offerFlight.current = null
+    }
   }, [])
 
   useEffect(() => {
@@ -60,7 +65,8 @@ export default function ContinueOverlay() {
           returnToCover()
         } else {
           const hasHelp = outcome.current === 'rescue'
-          player.updatePlayerInfo({ needOtherPlayerHelp: hasHelp, rescuePilots: hasHelp ? pilots.current : undefined })
+          player.updatePlayerInfo({ needOtherPlayerHelp: hasHelp, rescueFlight: hasHelp ? offerFlight.current! : undefined })
+          if (hasHelp) offerFlight.current = null
           player.respawnPlayer()
           system.setCurrentPhase(retryPhase)
           PubSub.publish('updateSceneEffectCount', hasHelp ? 100 : 30)
@@ -73,7 +79,7 @@ export default function ContinueOverlay() {
     return () => window.clearTimeout(timer)
   }, [stage, deathCount, retryPhase, setShowOverlay])
 
-  function answer(index: number) {
+  async function answer(index: number) {
     if (stage === 'offer') {
       setStage('accept')
       return
@@ -84,8 +90,11 @@ export default function ContinueOverlay() {
       // By the rescue prompt the recording is already on the refrain, with its lead vocal alone.
       if (deathCount >= questions.length - 1) prepareRescueRefrain()
       if (deathCount > questions.length && !player.playerInfo.needOtherPlayerHelp) {
-        pilots.current = getRescuePilots()
-        setRescuer(useNetworkStore.getState().notEnablePlayerNameList[0] || 'Honoka(honoka_rey)')
+        const flight = new RescueFlight()
+        offerFlight.current = flight
+        await flight.refresh()
+        if (offerFlight.current !== flight) return
+        setRescuer(flight.offerHelp())
         setStage('offer')
         return
       }

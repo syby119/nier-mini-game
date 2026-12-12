@@ -164,7 +164,7 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
   })
 
   const onHit = () => {
-    const { playerHealth, needOtherPlayerHelp } = usePlayerStore.getState().playerInfo
+    const { playerHealth, needOtherPlayerHelp, rescueFlight } = usePlayerStore.getState().playerInfo
     if (playerHealth <= 0 || isPlayerOnHit.current || useGamePauseStore.getState().isPaused ||
       systemInfoStore.getState().systemInfo.currentPhase === 'end') return
     const loss = needOtherPlayerHelp ? formation.current?.sacrificeWingman() : undefined
@@ -180,7 +180,11 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
       playAudio('playerExplode')
       PubSub.publish('startPlayerDeathEffect', { position: loss.position })
       PubSub.publish('playerOnHitEffect', { position: loss.position })
-      addNotification(`${t('hasLost')}${loss.pilot}${t("'sData")}`)
+      void rescueFlight?.losePilot(loss.pilot).then(name => {
+        if (usePlayerStore.getState().playerInfo.rescueFlight === rescueFlight) {
+          addNotification(`${t('hasLost')}${name}${t("'sData")}`)
+        }
+      })
       return
     }
 
@@ -312,8 +316,8 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
             </button>
           </Html>}
         </group>
-        {playerInfo.needOtherPlayerHelp && playerInfo.playerHealth > 0 &&
-          <SupportWingmen ref={formation} pilots={playerInfo.rescuePilots} />}
+        {playerInfo.rescueFlight && playerInfo.playerHealth > 0 &&
+          <SupportWingmen ref={formation} flight={playerInfo.rescueFlight} />}
       </RigidBody>
       <PlayerMoveEffects />
     </>

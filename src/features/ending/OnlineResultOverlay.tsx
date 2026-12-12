@@ -29,7 +29,7 @@ export default function OnlineResultOverlay() {
   const score = runScore(run)
   const rows = useMemo(() => [
     ...online.map(({ name, score }) => ({ name, score, own: false })),
-    { name: run.name, score, own: true },
+    ...(score > 0 ? [{ name: run.name, score, own: true }] : []),
   ].sort((a, b) => b.score - a.score), [online, run.name, score])
 
   useEffect(() => { me.current?.scrollIntoView({ block: 'nearest' }) }, [rows])
@@ -47,6 +47,7 @@ export default function OnlineResultOverlay() {
       buttonsConfigs={[{ text: t('finish'), onClick: () => setClosing(true), isNeedAnimationFinish: false }]}>
       <div className="text-2xl text-[#DAD4BB] bg-[#4E4B42] px-4 py-2">{t('score')}</div>
       <div className="py-1 px-2 flex flex-col gap-1 max-h-80 overflow-y-auto custom-scrollbar">
+        {rows.length === 0 && <p className="p-2 text-[#4E4B42]">{t('saves.noRankedScores')}</p>}
         {rows.map(({ name, score, own }, index) =>
           <div key={index} ref={own ? me : undefined} className={'p-2 flex justify-between gap-4 ' + (own ? 'bg-[#4E4B42] text-[#DAD4BB]' : 'text-[#4E4B42]')}>
             <div className="flex items-center gap-2">{index + 1}<PixelArtUser textColor={own ? '#DAD4BB' : '#4E4B42'} /><span className="text-xl truncate">{name}</span></div>

@@ -1,6 +1,5 @@
 import { isSupportMessageText } from '@/features/community/supportMessageText'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { createHash } from 'node:crypto'
 
 export interface RunStats {
   playerTime: number
@@ -19,7 +18,7 @@ interface MessageRow {
   region: string
 }
 
-async function database() {
+export async function database() {
   const { env } = await getCloudflareContext({ async: true })
   return env.DB
 }
@@ -35,7 +34,7 @@ export async function listRankings(ownId?: string) {
   const db = await database()
   const { results } = await db.prepare(`
     SELECT name, score, content, region FROM player_saves
-    WHERE enabled = 1 AND id IS NOT ? ORDER BY score DESC, id
+    WHERE score > 0 AND (enabled = 0 OR id IS NOT ?) ORDER BY score DESC, id
   `).bind(ownId ?? null).all<MessageRow & { score: number }>()
   return results
 }
@@ -57,31 +56,16 @@ export async function listSupportMessages() {
   return results.filter(row => isSupportMessageText(row.content))
 }
 
-export async function listDonors(ownIds: string[]) {
+export async function saveScore(id: string, name: string, score: number) {
   const db = await database()
-  const { results } = await db.prepare(`
-    SELECT name FROM player_saves
-    WHERE enabled = 0 AND id NOT IN (SELECT value FROM json_each(?))
-  `).bind(JSON.stringify(ownIds)).all<{ name: string }>()
-  return results
-}
-
-export async function saveScore(id: string, name: string, score: number): Promise<string> {
-  const db = await database()
-  const upsert = db.prepare(`
+  const now = new Date().toISOString()
+  const row = await db.prepare(`
     INSERT INTO player_saves (id, name, score, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET name = excluded.name, score = excluded.score, updated_at = excluded.updated_at
     WHERE player_saves.enabled = 1
     RETURNING id
-  `)
-  const now = new Date().toISOString()
-  let credential = id
-  while (true) {
-    const row = await upsert.bind(credential, name, score, now, now).first<{ id: string }>()
-    if (row) return row.id
-    // The old save was donated. Concurrent retries with the same cookie must share the new save.
-    credential = createHash('sha256').update('nier:after-donation:' + credential).digest('hex')
-  }
+  `).bind(id, name, score, now, now).first<{ id: string }>()
+  return row?.id ?? null
 }
 
 export async function saveMessage(id: string, content: string, region: string) {
@@ -99,7 +83,10 @@ export async function donateSave(id: string, stats?: RunStats) {
       UPDATE player_saves SET enabled = 0, stats_json = COALESCE(?, stats_json), updated_at = ?
       WHERE id = ? AND enabled = 1
     `).bind(stats ? JSON.stringify(stats) : null, new Date().toISOString(), id),
-    db.prepare('SELECT name FROM player_saves WHERE id = ? AND enabled = 0').bind(id),
+    db.prepare(`
+      SELECT COALESCE(p.name, 'PLAYER') AS name FROM save_donations d
+      LEFT JOIN player_saves p ON p.id = d.source_id WHERE d.source_id = ?
+    `).bind(id),
   ])
   const row = saved.results[0]
   return row ? row.name || 'PLAYER' : null

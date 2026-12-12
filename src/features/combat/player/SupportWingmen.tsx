@@ -1,6 +1,6 @@
-import { getRescuePilots } from '@/features/community/NetworkStore'
+import type { RescueFlight, RescuePilot } from '@/features/rescue/RescueFlight'
 import { useControls } from 'leva'
-import { createRef, useImperativeHandle, useMemo, useRef, useState, type Ref, type RefObject } from 'react'
+import { createRef, useImperativeHandle, useMemo, useRef, type Ref, type RefObject } from 'react'
 import * as THREE from 'three'
 import { PlayerShip } from './PlayerShip'
 
@@ -16,27 +16,18 @@ type WingmanState = 'waiting' | 'incoming' | 'ready'
 interface Wingman {
   state: WingmanState
   elapsed: number
-  pilot: string
+  pilot?: RescuePilot
   origin: THREE.Vector3
   ship: RefObject<THREE.Group | null>
-}
-
-function nextPilot(roster: string[], start: number, wingmen: Wingman[]) {
-  for (let i = 0; i < roster.length; i++) {
-    const pilot = roster[(start + i) % roster.length]
-    if (!wingmen.some(wingman => wingman.state !== 'waiting' && wingman.pilot === pilot)) return pilot
-  }
-  return roster[start % roster.length]
 }
 
 export interface SupportFormation {
   update(delta: number, center: THREE.Vector3Like, heading: number, width: number, height: number): void
   forEachReadyOffset(visit: (offset: THREE.Vector3) => void): void
-  sacrificeWingman(): { position: THREE.Vector3, pilot: string } | undefined
+  sacrificeWingman(): { position: THREE.Vector3, pilot: RescuePilot } | undefined
 }
 
-export default function SupportWingmen({ ref, pilots }: { ref: Ref<SupportFormation>, pilots?: string[] }) {
-  const [roster] = useState(() => pilots ?? getRescuePilots())
+export default function SupportWingmen({ ref, flight }: { ref: Ref<SupportFormation>, flight: RescueFlight }) {
   const { helpPlayerCount, centerRange, rotationSpeed } = useControls('Player', {
     helpPlayerCount: { label: 'Other Player Count', value: 6, min: 6, max: 60, step: 1 },
     centerRange: { label: 'Center Range', value: 0.15, min: 0.15, max: 1, step: 0.01 },
@@ -45,15 +36,15 @@ export default function SupportWingmen({ ref, pilots }: { ref: Ref<SupportFormat
   const wingmen = useMemo(() => Array.from({ length: helpPlayerCount }, (_, i): Wingman => ({
     state: 'waiting',
     elapsed: -firstWaveSpacing * i,
-    pilot: '',
     origin: new THREE.Vector3(),
     ship: createRef<THREE.Group>(),
-  })), [helpPlayerCount])
+  })), [helpPlayerCount, flight])
   const phase = useRef(0)
   const arrivals = useRef(0)
 
   useImperativeHandle(ref, () => ({
     update(delta, center, heading, width, height) {
+      if (!flight.ready) return
       phase.current = (phase.current - THREE.MathUtils.degToRad(rotationSpeed) * delta) % fullCircle
       wingmen.forEach((wingman, index) => {
         const ship = wingman.ship.current
@@ -72,7 +63,7 @@ export default function SupportWingmen({ ref, pilots }: { ref: Ref<SupportFormat
             const z = Math.sin(entryAngle)
             const distance = Math.min((width / 2 + 0.12) / Math.abs(x), (height / 2 + 0.12) / Math.abs(z))
             wingman.origin.set(x * distance, 0, z * distance)
-            wingman.pilot = nextPilot(roster, arrivals.current, wingmen)
+            wingman.pilot = flight.takePilot()
             arrivals.current++
             wingman.state = 'incoming'
             ship.visible = true
@@ -96,14 +87,14 @@ export default function SupportWingmen({ ref, pilots }: { ref: Ref<SupportFormat
     sacrificeWingman() {
       const wingman = wingmen.find(wingman => wingman.state === 'ready')
       const ship = wingman?.ship.current
-      if (!wingman || !ship) return
+      if (!wingman?.pilot || !ship) return
       const position = ship.getWorldPosition(new THREE.Vector3())
       wingman.state = 'waiting'
       wingman.elapsed = -replacementDelay
       ship.visible = false
       return { position, pilot: wingman.pilot }
     },
-  }), [wingmen, roster, centerRange, rotationSpeed])
+  }), [wingmen, flight, centerRange, rotationSpeed])
 
   return (
     <group name="OtherPlayerContainer">

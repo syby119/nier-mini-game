@@ -1,3 +1,4 @@
+import { RescueFlight } from '@/features/rescue/RescueFlight'
 import type { EndingSave } from '@/features/saves/saveTypes'
 import systemInfoStore from '@/game/state/SystemInfoStore'
 import PubSub from 'pubsub-js'
@@ -7,7 +8,7 @@ import { subscribeWithSelector } from 'zustand/middleware' // 如果需要订阅
 interface PlayerInfo {
   playerHealth: number
   needOtherPlayerHelp: boolean
-  rescuePilots?: string[]
+  rescueFlight?: RescueFlight
 }
 
 type ActiveRun = EndingSave & { supportSavesLost: number }
@@ -61,6 +62,7 @@ const usePlayerStore = create<PlayerStore>()(
     },
 
     resetPlayerInfo: () => {
+      void get().playerInfo.rescueFlight?.close()
       set(() => ({ playerInfo: initValue }))
       PubSub.publish('resetPlayerModel')
       PubSub.publish('resetPlayerPosition')
@@ -72,9 +74,15 @@ const usePlayerStore = create<PlayerStore>()(
     },
 
     updatePlayerInfo: (updates: Partial<PlayerInfo>) => {
-      set((state) => ({
-        playerInfo: { ...state.playerInfo, ...updates },
-      }))
+      const current = get().playerInfo
+      const next = { ...current, ...updates }
+      if (!next.needOtherPlayerHelp) next.rescueFlight = undefined
+      else if (!next.rescueFlight) {
+        next.rescueFlight = new RescueFlight()
+        void next.rescueFlight.refresh()
+      }
+      if (current.rescueFlight !== next.rescueFlight) void current.rescueFlight?.close()
+      set({ playerInfo: next })
     },
 
     setPlayerToDeath: () => {

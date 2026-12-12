@@ -1,3 +1,4 @@
+import { removeDonatedProfile } from './profileSaves'
 import type { EndingSave } from './saveTypes'
 
 const pendingKey = 'nier.pendingSaveDonation'
@@ -14,6 +15,11 @@ export function rememberDonation(run: EndingSave) {
 export function forgetDonation(run: EndingSave) {
   try { localStorage.removeItem(keyFor(run.profileId)) }
   catch { /* Retrying an acknowledged transfer is idempotent. */ }
+}
+
+export function clearDonatedSlot(run: EndingSave) {
+  removeDonatedProfile(run.profileId ?? 'legacy')
+  localStorage.removeItem(keyFor(run.profileId))
 }
 
 export function pendingDonation(profileId?: string): EndingSave | null {
