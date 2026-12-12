@@ -26,7 +26,8 @@ type AudioStore = {
   removeSoundByType: (type: string) => void
 }
 
-const duckingLevels = { opening: .2, pod: .1 }
+export const openingMusicLevel = .2
+const duckingLevels = { opening: openingMusicLevel, pod: .1 }
 type DuckingReason = keyof typeof duckingLevels
 
 const lastVoice = new WeakMap<Howl, number>()

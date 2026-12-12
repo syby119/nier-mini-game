@@ -46,7 +46,7 @@
 }
 
 .card[data-ending="E"] {
-  --card-delay: 4.4s;
+  --card-delay: 0s;
 }
 
 .card h1, .card p {
@@ -170,7 +170,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .opening[data-opening="ending"] .field {
+  .opening:is([data-opening="rewind"], [data-opening="ending"]) .field {
     animation: fadeOut .3s linear forwards;
   }
 }

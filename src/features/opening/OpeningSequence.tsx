@@ -1,5 +1,6 @@
-import useAudioStore, { setMusicDucking } from '@/features/audio/AudioStore'
-import { startCreditsMusic, stopCreditsMusic } from '@/features/audio/CreditsMusic'
+import useAudioStore, { openingMusicLevel, setMusicDucking } from '@/features/audio/AudioStore'
+import { startCreditsMusic } from '@/features/audio/CreditsMusic'
+import { playOpeningMusic } from '@/features/audio/OpeningMusic'
 import { playPodVoice } from '@/features/audio/PodVoice'
 import usePlayerStore from '@/features/combat/player/PlayerStore'
 import { startShooting } from '@/game/battleSession'
@@ -7,17 +8,19 @@ import { useOverlayStore } from '@/game/state/OverlayStore'
 import DialoguePage from '@/shared/ui/DialoguePage'
 import GameDialog from '@/shared/ui/GameDialog'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import BattleRadio from './BattleRadio'
 import OpeningCredits from './OpeningCredits'
 import styles from './OpeningCredits.module.css'
 import { openingVoices } from './OpeningDialogue'
 import StoryPrologue from './StoryPrologue'
 
-type Scene = 'prologue' | 'credits' | 'ending' | 'declined' | 'battle'
-type Cue = 'lead' | 'silence' | 'request' | 'contact' | number
+type Scene = 'prologue' | 'credits' | 'rewind' | 'ending' | 'declined' | 'battle'
+type Cue = 'lead' | 'incomingReport' | 'silence' | 'request' | 'contact' | number
 
 // Pod 153's first seven transmissions follow the scrolling staff roll.
+const firstReportAtMs = 38250
+const dialogueFadeMs = 800
 const reportDurations = [4900, 4050, 2970, 2500, 3050, 2240, 3700]
 const skipCards = process.env.NODE_ENV === 'development' && process.env.SKIP_TITLE_ANIMATION === 'true'
 
@@ -32,10 +35,11 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   const t = useTranslations()
   const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : skipCards ? 'ending' : 'prologue')
   const [cue, setCue] = useState<Cue>('lead')
+  const openingMusic = useRef<ReturnType<typeof playOpeningMusic>>(undefined)
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
   const frozen = cue === 'contact' || (typeof cue === 'number' && cue >= 8)
-  const inCutscene = scene !== 'prologue' && scene !== 'battle' && !skipCards
-  const rollMusic = scene === 'credits' && !frozen
+  const rewinding = scene === 'rewind' || scene === 'ending'
+  const lowerMusicForPod = cue !== 'lead' && scene !== 'battle'
   const voiceIndex = openingVoices.findIndex(voice => voice.cue === cue)
   const voice = openingVoices[voiceIndex]
   const question = cue === 'request' || cue === 31
@@ -51,22 +55,26 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   }, [cue, voiceIndex])
 
   useEffect(() => {
-    if (!inCutscene) return
-    setMusicDucking('opening', true, 0)
-    return () => setMusicDucking('opening', false)
-  }, [inCutscene])
+    if (fromSave || skipCards) return
+    openingMusic.current = playOpeningMusic()
+    return () => {
+      openingMusic.current?.stop()
+      openingMusic.current = undefined
+    }
+  }, [fromSave])
 
   useEffect(() => {
-    if (!rollMusic) return
-    // The footage opens in the vocal verse, then cuts the music for the data check.
-    startCreditsMusic(128.3)
-    return stopCreditsMusic
-  }, [rollMusic])
+    if (!lowerMusicForPod) return
+    openingMusic.current?.setLevel(openingMusicLevel, dialogueFadeMs / 1000)
+    setMusicDucking('opening', true, dialogueFadeMs)
+    return () => setMusicDucking('opening', false)
+  }, [lowerMusicForPod])
 
   useEffect(() => {
     if (scene !== 'credits') return
     let timer: number
-    if (cue === 'lead') timer = window.setTimeout(() => setCue(1), 38250)
+    if (cue === 'lead') timer = window.setTimeout(() => setCue('incomingReport'), firstReportAtMs - dialogueFadeMs)
+    if (cue === 'incomingReport') timer = window.setTimeout(() => setCue(1), dialogueFadeMs)
     if (cue === 'silence') timer = window.setTimeout(() => setCue(5), 5650)
     if (cue === 'contact') timer = window.setTimeout(() => setCue(8), 1080)
     return () => window.clearTimeout(timer)
@@ -105,23 +113,26 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
       }, 1200)
       return () => window.clearTimeout(timer)
     }
+    if (scene === 'rewind') {
+      const { play, stop } = useAudioStore.getState()
+      // The cue includes the first 0.51 s of silent movement and rings into the blackout.
+      play('creditsRewind')
+      const reveal = window.setTimeout(() => setScene('ending'), 4400)
+      return () => {
+        window.clearTimeout(reveal)
+        stop('creditsRewind')
+      }
+    }
     if (scene !== 'ending') return
-    const { play, stop } = useAudioStore.getState()
-    // The cue includes the first 0.51 s of silent movement and rings into the blackout.
-    if (!skipCards) play('creditsRewind')
-    // The recording's first title note falls 4.89 s after the roll reverses,
-    // including the 0.63 s lead-in on the solo track.
-    const music = window.setTimeout(() => startCreditsMusic(), skipCards ? 0 : 4260)
+    openingMusic.current?.stop(1.5)
+    openingMusic.current = undefined
     const launch = window.setTimeout(() => {
+      startCreditsMusic()
       startShooting()
       setCue('lead')
       setScene('battle')
-    }, skipCards ? 0 : 17100)
-    return () => {
-      if (!skipCards) stop('creditsRewind')
-      window.clearTimeout(music)
-      window.clearTimeout(launch)
-    }
+    }, skipCards ? 0 : 12700)
+    return () => window.clearTimeout(launch)
   }, [scene, setOverlay])
 
   useEffect(() => {
@@ -136,7 +147,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
     if (!question) advance()
     else if (index === 1) setScene('declined')
     else if (cue === 'request') setCue('contact')
-    else setScene('ending')
+    else setScene('rewind')
   }
 
   const line = cue === 'request' || typeof cue === 'number' ? t(`opening.${cue}`) : ''
@@ -144,7 +155,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   if (scene === 'prologue') return <StoryPrologue onFinish={() => setScene('credits')} />
   return (
     <GameDialog className={styles.opening} data-opening={scene} aria-label={line || 'NieR:Automata'}>
-      <OpeningCredits motion={scene === 'ending' ? 'rewind' : frozen ? 'hold' : 'roll'} />
+      <OpeningCredits motion={rewinding ? 'rewind' : frozen ? 'hold' : 'roll'} />
       {scene === 'credits' && cue === 'lead' && <EndingCard ending="C" />}
       {scene === 'ending' && <EndingCard ending="E" />}
       {scene === 'credits' && line &&
