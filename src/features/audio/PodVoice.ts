@@ -19,7 +19,7 @@ export function playPodVoice(file: string, options: VoiceOptions = {}) {
   audio.lang = 'ja'
   const events = new AbortController()
   const { signal } = events
-  const stopLevel = setUpPodVoiceLevel(audio, file, signal)
+  const stopLevel = setUpPodVoiceLevel(audio)
   function releaseMusic() {
     if (!duckingVoices.delete(audio) || duckingVoices.size) return
     // Keep the music down over the gaps between consecutive Pod lines.
