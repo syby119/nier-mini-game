@@ -29,7 +29,6 @@ const clips: [file: string, durationMs: number][] = [
   ['before_minigame/29_pod153_we_lack_the_authority_for_such_an_action.ogg', 2871],
   ['before_minigame/30_pod153_the_rules_are_protected_by_low_level_systems_salvaging_data_poses_an_unacceptable_level_of_risk.ogg', 6052],
   ['before_minigame/31_pod153_knowing_that_do_you_still_wish_for_them_to_survive.ogg', 3735],
-  ['minigame/32_pod153_the_defense_program_has_initiated_a_purge.ogg', 2876],
 ]
 
 // The original cue number identifies the subtitle even when the sequence skips a recording.

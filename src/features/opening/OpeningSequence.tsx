@@ -8,6 +8,7 @@ import DialoguePage from '@/shared/ui/DialoguePage'
 import GameDialog from '@/shared/ui/GameDialog'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
+import BattleRadio from './BattleRadio'
 import OpeningCredits from './OpeningCredits'
 import styles from './OpeningCredits.module.css'
 import { openingVoices } from './OpeningDialogue'
@@ -31,7 +32,6 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : skipCards ? 'ending' : 'credits')
   const [cue, setCue] = useState<Cue>('lead')
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
-  const inDeathDialogue = useOverlayStore(state => state.isShowOverlay.continueOverlay)
   const frozen = cue === 'contact' || (typeof cue === 'number' && cue >= 8)
   const inCutscene = scene !== 'battle' && !skipCards
   const rollMusic = scene === 'credits' && !frozen
@@ -72,20 +72,18 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   }, [cue, scene])
 
   useEffect(() => {
-    if (!voice || typeof cue !== 'number' || (scene !== 'credits' && scene !== 'battle')) return
+    if (!voice || typeof cue !== 'number' || scene !== 'credits') return
     let timer: number
-    const next = cue === 32 ? () => setOverlay('titleScreenOverlay', false) : advance
     const timedReport = cue <= reportDurations.length
     const earliest = performance.now() + (timedReport ? reportDurations[cue - 1] : 0)
     function schedule(delay: number) {
       if (question) return
       window.clearTimeout(timer)
-      timer = window.setTimeout(next, Math.max(delay, earliest - performance.now()))
+      timer = window.setTimeout(advance, Math.max(delay, earliest - performance.now()))
     }
     const fallback = () => schedule(voice.durationMs + (timedReport ? 0 : 1600))
     fallback()
     const stopVoice = playPodVoice(voice.file, {
-      // Both the staff roll and battle radio keep the music level set by their scene.
       duckMusic: false,
       onPlaying: () => window.clearTimeout(timer),
       onWaiting: fallback,
@@ -96,7 +94,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
       window.clearTimeout(timer)
       stopVoice()
     }
-  }, [cue, scene, voice, question, advance, setOverlay])
+  }, [cue, scene, voice, question, advance])
 
   useEffect(() => {
     if (scene === 'declined') {
@@ -127,14 +125,11 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
 
   useEffect(() => {
     if (scene !== 'battle') return
-    if (inDeathDialogue) {
-      setOverlay('titleScreenOverlay', false)
-      return
-    }
-    const reset = window.setTimeout(usePlayerStore.getState().respawnPlayer, 200)
-    const radio = window.setTimeout(() => setCue(32), 4050)
-    return () => { window.clearTimeout(reset); window.clearTimeout(radio) }
-  }, [scene, inDeathDialogue, setOverlay])
+    const reset = window.setTimeout(() => {
+      if (!useOverlayStore.getState().isShowOverlay.continueOverlay) usePlayerStore.getState().respawnPlayer()
+    }, 200)
+    return () => window.clearTimeout(reset)
+  }, [scene])
 
   function answer(index: number) {
     if (!question) advance()
@@ -144,9 +139,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   }
 
   const line = cue === 'request' || typeof cue === 'number' ? t(`opening.${cue}`) : ''
-  if (scene === 'battle') {
-    return cue === 32 && <p className={styles.radio} role="status">{line}</p>
-  }
+  if (scene === 'battle') return <BattleRadio />
   return (
     <GameDialog className={styles.opening} data-opening={scene} aria-label={line || 'NieR:Automata'}>
       <OpeningCredits motion={scene === 'ending' ? 'rewind' : frozen ? 'hold' : 'roll'} />

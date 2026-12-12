@@ -13,13 +13,14 @@ type VoiceOptions = {
   onError?: () => void
 }
 
-export function playPodVoice(file: string, options: VoiceOptions = {}) {
+export function createPodVoice(file: string, options: VoiceOptions = {}) {
   const { duckMusic = true, onPlaying, onWaiting, onEnded, onError } = options
   const audio = new Audio(podRecordingUrl(file))
   audio.lang = 'ja'
   const events = new AbortController()
   const { signal } = events
   const stopLevel = setUpPodVoiceLevel(audio)
+  let playAttempt = 0
   function releaseMusic() {
     if (!duckingVoices.delete(audio) || duckingVoices.size) return
     // Keep the music down over the gaps between consecutive Pod lines.
@@ -50,12 +51,26 @@ export function playPodVoice(file: string, options: VoiceOptions = {}) {
     onWaiting?.()
   }, { signal })
   audio.addEventListener('error', failed, { signal })
-  void audio.play().catch(failed)
-
-  return () => {
-    events.abort()
-    stopLevel()
-    releaseMusic()
-    audio.pause()
+  return {
+    get currentTime() { return audio.currentTime },
+    play() {
+      const attempt = ++playAttempt
+      void audio.play().catch(() => {
+        if (attempt === playAttempt) failed()
+      })
+    },
+    pause() { playAttempt++; audio.pause() },
+    stop() {
+      events.abort()
+      stopLevel()
+      releaseMusic()
+      audio.pause()
+    },
   }
+}
+
+export function playPodVoice(file: string, options?: VoiceOptions) {
+  const voice = createPodVoice(file, options)
+  voice.play()
+  return voice.stop
 }
