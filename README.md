@@ -18,6 +18,8 @@
 
 [在线游玩](https://nier-mini-game.syby119.workers.dev/zh-hk) · [成绩排行榜](https://nier-mini-game.syby119.workers.dev/ranking)
 
+![花海上方的 NieR:Automata 标题与主菜单，浅金色光点飘向右上角](docs/images/cover.webp)
+
 界面与字幕使用繁体中文，Pod 对白为日语原声。
 
 - 选择 **「新遊戲」**，输入名字建立存档，从序章和制作人员名单进入战斗。想直接开始射击，可以依次跳过序章和名单。
