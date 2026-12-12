@@ -1,4 +1,4 @@
-// Opening staff roll transcribed in entrance order from video/names.mp4 (00:19–05:17).
+// English opening credits in the entrance order of video/names.mp4 (00:19–05:17).
 // Offsets are distances above DIRECTOR in the 640 × 360 layout. The recording uses
 // centered billing, role/name columns, and two equal-size name columns for the choir and thanks.
 interface StaffSection {
@@ -16,18 +16,18 @@ export const staffRoll: StaffSection[] = [
     ],
   },
   {
-    heading: '日文语音', offset: 72.5,
+    heading: 'Japanese Voices', offset: 72.5,
     rows: [
       ['2B', 'Yui Ishikawa'],
       ['9S', 'Natsuki Hanae'],
       ['A2', 'Ayaka Suwa'],
-      ['夏娃', 'Tatsuhisa Suzuki'],
-      ['亚当', 'Daisuke Namikawa'],
-      ['指挥官', 'Chiaki Kanou'],
+      ['Eve', 'Tatsuhisa Suzuki'],
+      ['Adam', 'Daisuke Namikawa'],
+      ['Commander', 'Chiaki Kanou'],
       ['Pod 042', 'Hiroki Yasumoto'],
       ['Pod 153', 'Kaoru Akiyama'],
-      ['艾米尔', 'Mai Kadowaki'],
-      ['帕斯卡', 'Aoi Yuki'],
+      ['Emil', 'Mai Kadowaki'],
+      ['Pascal', 'Aoi Yuki'],
       ['Devola / Popola', 'Ryoko Shiraishi'],
       ['Terminal α / Terminal β', 'Jouji Nakata'],
       ['Anemone, Operator 21O', 'Mary Hatsumi'],
@@ -46,17 +46,17 @@ export const staffRoll: StaffSection[] = [
     ],
   },
   {
-    heading: '英文语音', offset: 596.5,
+    heading: 'English Voices', offset: 596.5,
     rows: [
       ['2B', 'Kira Buckland'],
       ['9S', 'Kyle McCarley'],
       ['A2', 'Cherami Leigh'],
-      ['亚当', 'Greg Chun'],
-      ['夏娃', 'Ray Chase'],
+      ['Adam', 'Greg Chun'],
+      ['Eve', 'Ray Chase'],
       ['Pod 042', 'DC Douglas'],
       ['Pod 153', 'Abby Trott'],
-      ['艾米尔', 'Julie Ann Taylor'],
-      ['帕斯卡', 'Alexis Tipton'],
+      ['Emil', 'Julie Ann Taylor'],
+      ['Pascal', 'Alexis Tipton'],
       ['Devola / Popola', 'Claudia Lenz'],
       ['Terminal α / Terminal β', 'Darin De Paul'],
       ['Anemone', 'Erica Lindbeck'],
@@ -138,7 +138,7 @@ export const staffRoll: StaffSection[] = [
     ],
   },
   {
-    heading: '动作', offset: 2073,
+    heading: 'ANIMATION', offset: 2073,
     rows: [
       ['Lead Animator', 'Takayuki Muranaka'],
     ],

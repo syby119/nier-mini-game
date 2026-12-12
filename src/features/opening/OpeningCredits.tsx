@@ -60,6 +60,6 @@ export default function OpeningCredits({ motion }: { motion: CreditMotion }) {
   }, [motion])
 
   return <CreditInterference motion={motion} strip={strip} travel={travel} rollDelay={rollDelay}>
-    <div className={styles.roll} style={stripStyle} ref={strip}><StaffList /></div>
+    <div lang="en" className={styles.roll} style={stripStyle} ref={strip}><StaffList /></div>
   </CreditInterference>
 }
