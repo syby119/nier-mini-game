@@ -45,7 +45,7 @@ Pod 042 和 Pod 153 全程使用日语原声，配繁体中文字幕。
 
 战绩分别记录本体受击次数和损失的支援存档份数。本体每掉一格血扣 250 分，每损失一份支援存档扣 1,000 分，最低计 0 分。重试只记次数。
 
-通关后可以留言或捐档。服务器确认捐档后，浏览器清空该槽位及其游玩记录。正分存档在服务器生成一份新的支援档，援机牺牲后捐档者的成绩仍留在排行榜。零分存档在捐出时直接删除。排行榜只显示正分成绩。
+通关后，玩家在结算通知中确认本局成绩，随后进入留言和捐档对话。服务器确认捐档后，浏览器清空该槽位及其游玩记录。正分存档在服务器生成一份新的支援档，援机牺牲后服务器仍保留捐档者的成绩。零分存档在捐出时直接删除。
 
 </details>
 
@@ -54,6 +54,8 @@ Pod 042 和 Pod 153 全程使用日语原声，配繁体中文字幕。
 OpenNext 将 Next.js 页面和游戏 API 打包到同一个 Worker。图片、字体、模型和音频随 Workers Static Assets 发布。社区数据库使用 D1，通过 `DB` 绑定访问。[部署配置](wrangler.jsonc) · [Cloudflare 的 Next.js 部署指南](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
 
 **本地预览**　在仓库根目录运行 `pnpm preview`，打开终端显示的地址并进入 `/zh-hk`。该命令应用本地数据库迁移、构建游戏，再用 Cloudflare 的运行时启动预览。本地数据位于 `.wrangler/state/`，开发和预览可在同一目录共享。日常改游戏仍可使用支持热更新的 `pnpm dev`。
+
+**私有排行榜**　站主可以通过 `/archive/<密钥>` 查看所有正分成绩。用 `node -p "require('node:crypto').randomBytes(32).toString('base64url')"` 生成随机密钥。本地将它写入受 Git 忽略的 `.dev.vars`，格式为 `LEADERBOARD_KEY=密钥`。线上使用 `pnpm exec wrangler secret put LEADERBOARD_KEY` 设置 Worker 密钥。持有完整网址即可查看，轮换密钥后旧链接失效。[Cloudflare Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 
 Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Worker，请在 WSL2 的项目副本里执行 `pnpm install --frozen-lockfile`，让 Wrangler 安装 Linux 运行时。
 
@@ -78,7 +80,7 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 | 飞机、弹幕、字幕敌人与检查点 | [combat/](src/features/combat/)、[波次配置](src/features/combat/enemies/waves/) |
 | 音乐循环、合唱切换与 Pod 配音 | [audio/](src/features/audio/) |
 | 游玩记录、死亡重试与结局 | [对局生命周期](src/game/battleSession.ts)、[saves/](src/features/saves/)、[rescue/](src/features/rescue/)、[ending/](src/features/ending/) |
-| 排行榜、留言与存档上传 | [community/](src/features/community/)、[API 路由](src/pages/api/)、[服务端存储](src/server/playerSaves.ts) |
+| 私有排行榜、留言与存档上传 | [排行榜页面](src/pages/archive/)、[community/](src/features/community/)、[API 路由](src/pages/api/)、[服务端存储](src/server/playerSaves.ts) |
 
 ### 社区数据
 

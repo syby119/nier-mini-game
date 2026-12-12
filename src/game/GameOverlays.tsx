@@ -1,7 +1,6 @@
 import { useNetworkStore } from '@/features/community/NetworkStore'
 import MainTitleOverlay from '@/features/cover/MainTitleOverlay'
 import FinaleSaveOverlay from '@/features/ending/FinaleSaveOverlay'
-import ResultOverlay from '@/features/ending/OnlineResultOverlay'
 import PlayerSummaryOverlay from '@/features/ending/PlayerSummaryOverlay'
 import OpeningSequence from '@/features/opening/OpeningSequence'
 import ContinueOverlay from '@/features/rescue/ContinueOverlay'
@@ -40,7 +39,6 @@ export default function GameOverlays() {
         {screens.titleScreenOverlay && <OpeningSequence fromSave={screens.resumeBattle} />}
         {screens.continueOverlay && <ContinueOverlay />}
         {screens.scoreTransition && <CutsceneOverlay />}
-        {screens.onlineResultOverlay && <ResultOverlay />}
         {screens.playerSummaryOverlay && <PlayerSummaryOverlay />}
         {screens.requestPlayerInfoOverlay && <FinaleSaveOverlay message />}
         {screens.requestPlayerInfoPhase3Overlay && <FinaleSaveOverlay />}

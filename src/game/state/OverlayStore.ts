@@ -7,7 +7,6 @@ const initialOverlayState = {
   continueOverlay: false,
   titleScreenOverlay: false,
   scoreTransition: false,
-  onlineResultOverlay: false,
   playerSummaryOverlay: false,
   requestPlayerInfoOverlay: false,
   requestPlayerInfoPhase3Overlay: false,

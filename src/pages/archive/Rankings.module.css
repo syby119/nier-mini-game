@@ -1,0 +1,82 @@
+@font-face {
+  font-family: 'Manrope';
+  src: url('/nier/fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: clamp(1rem, 5vw, 3rem);
+  background: #22201c;
+  color: #49463e;
+  font-family: Manrope, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  flex: none;
+  width: min(100%, 39rem);
+  margin: auto;
+  background: #d5d1bf;
+}
+
+.panel h1 {
+  margin: 0;
+  padding: 1rem 1.4rem;
+  background: #4e4b42;
+  color: #e5e1ce;
+  font-size: 1.4rem;
+  font-weight: 500;
+  letter-spacing: .12em;
+}
+
+.panel table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.panel th, .panel td {
+  padding: .7rem 1.4rem;
+}
+
+.panel th {
+  background: #c5c1ad;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.panel td {
+  border-bottom: 1px solid #b8b4a2;
+}
+
+.panel th:first-child, .panel th:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.panel th:last-child, .panel td:last-child {
+  text-align: right;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  overflow-wrap: anywhere;
+}
+
+.player svg {
+  flex: none;
+}
+
+.panel p {
+  margin: 0;
+  padding: 1.25rem 1.4rem;
+}

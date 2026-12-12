@@ -13,12 +13,6 @@ export interface RunStats {
   supportSavesLost?: number
 }
 
-interface MessageRow {
-  name: string
-  content: string
-  region: string
-}
-
 export async function database() {
   const { env } = await getCloudflareContext({ async: true })
   return env.DB
@@ -31,12 +25,10 @@ export function saveCookieName(profileId: unknown): string | null {
   return 'nier-slot-' + profileId
 }
 
-export async function listRankings(ownId?: string) {
-  const db = await database()
+export async function listRankings(db: CloudflareEnv['DB']) {
   const { results } = await db.prepare(`
-    SELECT name, score, content, region FROM player_saves
-    WHERE score > 0 AND (enabled = 0 OR id IS NOT ?) ORDER BY score DESC, id
-  `).bind(ownId ?? null).all<MessageRow & { score: number }>()
+    SELECT name, score FROM player_saves WHERE score > 0 ORDER BY score DESC, id
+  `).all<{ name: string, score: number }>()
   return results
 }
 

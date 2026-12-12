@@ -42,7 +42,7 @@ export default function PlayerSummaryOverlay() {
       setStatus('closing')
       timer.current = window.setTimeout(() => {
         setOverlay('playerSummaryOverlay', false)
-        setOverlay('onlineResultOverlay', true)
+        setOverlay('requestPlayerInfoOverlay', true)
       }, 1500)
     } catch {
       busy.current = false

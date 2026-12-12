@@ -4,12 +4,6 @@ import React, { FC, useEffect, useRef, useState } from 'react'
 import { gamepadManager } from '../input/GamepadManager'
 import { YoRHaButton } from './YoRHaButton'
 
-export interface IPlayerResult {
-  id: string
-  name: string
-  score: number
-}
-
 const AnimatedDiv = animated('div')
 
 interface NieRCustomBoxProps {
