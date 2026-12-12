@@ -25,7 +25,7 @@ export default function MainTitleOverlay() {
   const [mode, setMode] = useState<Mode | null>(null)
   const [selected, setSelected] = useState<Mode>('new')
   const menu = useRef<HTMLElement>(null)
-  const starting = useRef(false)
+  const starting = useRef<Mode | null>(null)
   const { tier } = useDetectGPU()
   const [styles, api] = useSpring(() => ({
     from: { mainTitle: 0 }, to: { mainTitle: 1 }, config: { duration: 1000 },
@@ -33,7 +33,7 @@ export default function MainTitleOverlay() {
 
   useEffect(() => {
     const stop = playCoverMusic(exitDurationMs / 1000)
-    return () => stop?.(starting.current)
+    return () => stop?.(starting.current === 'load')
   }, [])
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export default function MainTitleOverlay() {
 
   function launch(profile: PlayerProfile) {
     if (starting.current || !mode) return
-    starting.current = true
+    starting.current = mode
     const resume = mode === 'load'
     selectPlayer(profile)
     prepareCreditsMusic()

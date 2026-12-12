@@ -12,8 +12,9 @@ import BattleRadio from './BattleRadio'
 import OpeningCredits from './OpeningCredits'
 import styles from './OpeningCredits.module.css'
 import { openingVoices } from './OpeningDialogue'
+import StoryPrologue from './StoryPrologue'
 
-type Scene = 'credits' | 'ending' | 'declined' | 'battle'
+type Scene = 'prologue' | 'credits' | 'ending' | 'declined' | 'battle'
 type Cue = 'lead' | 'silence' | 'request' | 'contact' | number
 
 // Pod 153's first seven transmissions follow the scrolling staff roll.
@@ -29,11 +30,11 @@ function EndingCard({ ending }: { ending: 'C' | 'E' }) {
 
 export default function OpeningSequence({ fromSave = false }: { fromSave?: boolean }) {
   const t = useTranslations()
-  const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : skipCards ? 'ending' : 'credits')
+  const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : skipCards ? 'ending' : 'prologue')
   const [cue, setCue] = useState<Cue>('lead')
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
   const frozen = cue === 'contact' || (typeof cue === 'number' && cue >= 8)
-  const inCutscene = scene !== 'battle' && !skipCards
+  const inCutscene = scene !== 'prologue' && scene !== 'battle' && !skipCards
   const rollMusic = scene === 'credits' && !frozen
   const voiceIndex = openingVoices.findIndex(voice => voice.cue === cue)
   const voice = openingVoices[voiceIndex]
@@ -140,6 +141,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
 
   const line = cue === 'request' || typeof cue === 'number' ? t(`opening.${cue}`) : ''
   if (scene === 'battle') return <BattleRadio />
+  if (scene === 'prologue') return <StoryPrologue onFinish={() => setScene('credits')} />
   return (
     <GameDialog className={styles.opening} data-opening={scene} aria-label={line || 'NieR:Automata'}>
       <OpeningCredits motion={scene === 'ending' ? 'rewind' : frozen ? 'hold' : 'roll'} />

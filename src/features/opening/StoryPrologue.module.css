@@ -1,0 +1,133 @@
+.prologue[open] {
+  --field: #fdf9f3;
+  --ink: #403c36;
+  --letter: max(16px, min(1.55vw, 2.76vh));
+  font-family: Manrope, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  animation: revealPaper 350ms ease-out both;
+}
+
+.sheet {
+  --footer-space: max(4.5em, calc(44px + 4vh + env(safe-area-inset-bottom)));
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: var(--footer-space);
+  font-size: var(--letter);
+  font-weight: 650;
+  line-height: 1.74;
+  letter-spacing: .065em;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  padding: max(16.45vh, env(safe-area-inset-top)) max(6.8vw, env(safe-area-inset-right)) var(--footer-space) max(6.8vw, env(safe-area-inset-left));
+}
+
+.text {
+  position: relative;
+  max-width: 43em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-break: strict;
+  pointer-events: none;
+}
+
+.text p {
+  margin: 0;
+}
+
+.text p + p {
+  margin-top: 1.74em;
+}
+
+.cursor {
+  display: inline-block;
+  height: 1em;
+}
+
+.marker {
+  position: relative;
+  display: inline-block;
+  width: .59em;
+  height: 1.29em;
+  margin-left: .32em;
+  vertical-align: -.24em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 32%, 50% 100%, 0 32%);
+}
+
+.marker::after {
+  position: absolute;
+  top: 27%;
+  left: 50%;
+  width: .14em;
+  height: .14em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--field);
+  content: "";
+}
+
+.advance {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.advance:focus {
+  outline: none;
+}
+
+.skip {
+  position: fixed;
+  z-index: 2;
+  right: max(4.6vw, env(safe-area-inset-right));
+  bottom: max(3.2vh, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 .45em;
+  color: #706a61;
+  background: var(--field);
+  font-size: max(12px, .63em);
+  font-weight: 500;
+  letter-spacing: .12em;
+  cursor: pointer;
+}
+
+.skip kbd {
+  margin-left: .65em;
+  font-family: inherit;
+  font-size: .9em;
+  letter-spacing: .04em;
+}
+
+.skip:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+
+@keyframes revealPaper {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .skip kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prologue[open] {
+    animation: none;
+  }
+}
