@@ -14,6 +14,7 @@ import { animated, useSpring } from '@react-spring/web'
 import { useDetectGPU } from '@react-three/drei'
 import { useTranslations } from 'next-intl'
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
+import useMedia from 'react-use/lib/useMedia'
 import cover from './MainTitleOverlay.module.css'
 import NierCoverScene from './NierCoverScene'
 
@@ -21,7 +22,7 @@ const AnimatedDiv = animated('div')
 const exitDurationMs = 450
 type Mode = 'new' | 'load'
 
-function CoverGraphicsSettings() {
+function DesktopGraphicsSettings() {
   const { tier } = useDetectGPU()
   useEffect(() => {
     let enabled = tier > 2
@@ -39,6 +40,7 @@ type Props = { active: boolean, image: HTMLImageElement, onFirstFrame: () => voi
 
 export default function MainTitleOverlay({ active, image, onFirstFrame }: Props) {
   const t = useTranslations('saves')
+  const touchScreen = useMedia('(pointer: coarse)')
   const [mode, setMode] = useState<Mode | null>(null)
   const [selected, setSelected] = useState<Mode>('new')
   const [hasSaves, setHasSaves] = useState(false)
@@ -119,7 +121,7 @@ export default function MainTitleOverlay({ active, image, onFirstFrame }: Props)
   return (
     <AnimatedDiv inert={!active} aria-hidden={!active} className="absolute inset-0 overflow-hidden pointer-events-auto" style={{ opacity: styles.mainTitle }}>
       <NierCoverScene image={image} onFirstFrame={onFirstFrame} />
-      <Suspense fallback={null}><CoverGraphicsSettings /></Suspense>
+      {!touchScreen && <Suspense fallback={null}><DesktopGraphicsSettings /></Suspense>}
       <h1 className={cover.title} aria-label="NieR:Automata" style={{
         '--letters': `url("${mediaUrl(coverAssets.lettering)}")`,
         '--faults': `url("${mediaUrl(coverAssets.glitch)}")`,

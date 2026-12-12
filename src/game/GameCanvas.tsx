@@ -8,6 +8,7 @@ import { KeyboardControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { useRef, useState } from 'react'
+import useMedia from 'react-use/lib/useMedia'
 import { NoToneMapping } from 'three'
 import GamePauseSystem from './GamePauseSystem'
 import PlayTimerCounter from './PlayTimerCounter'
@@ -34,6 +35,7 @@ export default function GameCanvas({ onReady }: { onReady: () => void }) {
   const paused = useGamePauseStore(state => state.isPaused)
   const choosingToContinue = useOverlayStore(state => state.isShowOverlay.continueOverlay)
   const postEffects = systemInfoStore((state) => state.postEffects)
+  const touchScreen = useMedia('(pointer: coarse)')
   const [dpr, setDpr] = useState(1)
   const canvas = useRef<HTMLCanvasElement>(null)
   const touch = useRef<TouchFlightInput>({ move: null, aim: null })
@@ -44,7 +46,7 @@ export default function GameCanvas({ onReady }: { onReady: () => void }) {
       <Canvas
         ref={canvas}
         style={{ touchAction: 'none' }}
-        dpr={dpr}
+        dpr={touchScreen ? [1, 2] : dpr}
         frameloop={gameStarted ? 'always' : 'demand'}
         camera={{ position: [0, 2.2, 0], fov: 50, rotation: [-Math.PI / 2, 0, Math.PI], near: 0.1, far: 1000 }}
         gl={{
@@ -52,7 +54,7 @@ export default function GameCanvas({ onReady }: { onReady: () => void }) {
           powerPreference: 'high-performance',
         }}
       >
-        <PerformanceMonitor onIncline={() => setDpr(1)} onDecline={() => setDpr(0.75)} />
+        {!touchScreen && <PerformanceMonitor onIncline={() => setDpr(1)} onDecline={() => setDpr(0.75)} />}
         <ambientLight intensity={4.1} color={'#E1DECE'} />
         <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={1} />
         <color attach="background" args={['#22201C']} />
@@ -67,7 +69,7 @@ export default function GameCanvas({ onReady }: { onReady: () => void }) {
         <CameraEffectsSystem />
         <PlayTimerCounter />
         <SceneEffects />
-        {postEffects && <ScenePostprocessing />}
+        {(touchScreen || postEffects) && <ScenePostprocessing />}
       </Canvas>
       {piloting && <BattleTouchControls canvas={canvas} input={touch.current} />}
       <GamePauseSystem />
