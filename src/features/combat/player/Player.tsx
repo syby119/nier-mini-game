@@ -27,7 +27,6 @@ import { useFlightControls } from './useFlightControls'
 export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
   const addNotification = useNotificationStore(state => state.addNotification)
   const setShowOverlay = useOverlayStore(state => state.setShowOverlay)
-  const spawnZ = systemInfoStore(state => state.playerSpawnZ)
   const playerInfo = usePlayerStore(state => state.playerInfo)
   const addCombatStats = usePlayerStore(state => state.addCombatStats)
   const setPlayerHealth = usePlayerStore(state => state.setPlayerHealth)
@@ -227,7 +226,7 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
     if (isPaused) return
     if (rb.current && player.current && resetPlayerPositionRef.current) {
       const playerRb = rb.current
-      playerRb.setTranslation({ x: 0, y: 0, z: spawnZ }, true)
+      playerRb.setTranslation({ x: 0, y: 0, z: 0 }, true)
       playerRb.setLinvel({ x: 0, y: 0, z: 0 }, true)
       playerRb.setAngvel({ x: 0, y: 0, z: 0 }, true)
       player.current.position.set(0, 0, 0)
@@ -277,7 +276,6 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
     <>
       <RigidBody
         name="player_rigidbody"
-        position={[0, 0, spawnZ]}
         lockRotations
         enabledTranslations={[true, false, true]}//只允许在x和z轴上移动
         ref={rb}

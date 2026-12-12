@@ -21,11 +21,10 @@ interface SystemInfoContextType {
   initRes: boolean
   doneInitRes: () => void
   gameStarted: boolean
-  playerSpawnZ: number
   resetSystemInfo: () => void
   setCurrentPhase: (newPhase: string) => void
   setTitleScreenShowed: (showed: boolean) => void
-  setGameStarted: (started: boolean, playerSpawnZ?: number) => void
+  setGameStarted: (started: boolean) => void
   updateSystemInfo: (updates: Partial<ISystemInfo>) => void
   postEffects: boolean
   setPostEffects: (value: boolean) => void
@@ -36,14 +35,11 @@ const systemInfoStore = create<SystemInfoContextType>()(
     initRes: false,
     doneInitRes: () => set({ initRes: true }),
     gameStarted: false,
-    playerSpawnZ: 0,
     systemInfo: initSystemInfoValue,
     resetSystemInfo: () => {
       set({ systemInfo: { ...initSystemInfoValue } })
       PubSub.publish('resetPlayerPosition')
-      PubSub.publish('resetEnemiesData', {
-        type: 'empty',
-      })
+      PubSub.publish('resetEnemiesData')
       PubSub.publish('resetPlayerProjectiles')
       PubSub.publish(enemyProjectileEvents.normal.reset)
       PubSub.publish(enemyProjectileEvents.unbroken.reset)
@@ -57,8 +53,7 @@ const systemInfoStore = create<SystemInfoContextType>()(
       set((state) => ({
         systemInfo: { ...state.systemInfo, titleScreenShowed: showed },
       })),
-    setGameStarted: (started, playerSpawnZ = 0) =>
-      set({ gameStarted: started, playerSpawnZ }),
+    setGameStarted: (started) => set({ gameStarted: started }),
     updateSystemInfo: (updates) =>
       set((state) => ({
         systemInfo: { ...state.systemInfo, ...updates },

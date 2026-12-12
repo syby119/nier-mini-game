@@ -60,16 +60,12 @@ export const EnemySystem = React.memo(() => {
   }, [currentPhase, playerAlive, debouncedPhaseUpdate])
 
   useEffect(() => {
-    const reset = PubSub.subscribe('resetEnemiesData', (_, request: { type: string, phase?: string }) => {
+    const reset = PubSub.subscribe('resetEnemiesData', () => {
       cancelTimers()
       debouncedPhaseUpdate.cancel()
       defeatedEnemyIds.current.clear()
       pendingEnemies.current.clear()
-      if (request?.type === 'empty' || request?.type === 'resetPhase') setEnemiesMap(new Map())
-      if (request?.type === 'resetPhase') {
-        const phase = request.phase ?? systemInfoStore.getState().systemInfo.currentPhase
-        schedule(() => spawnWave(phase), 200)
-      }
+      setEnemiesMap(new Map())
     })
     return () => {
       cancelTimers()

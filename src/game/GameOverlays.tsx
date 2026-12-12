@@ -1,7 +1,5 @@
 import { useNetworkStore } from '@/features/community/NetworkStore'
 import MainTitleOverlay from '@/features/cover/MainTitleOverlay'
-import DeveloperStagePicker from '@/features/developer/DeveloperStagePicker'
-import { readStagePreview, startStagePreview } from '@/features/developer/developerStages'
 import FinaleSaveOverlay from '@/features/ending/FinaleSaveOverlay'
 import ResultOverlay from '@/features/ending/OnlineResultOverlay'
 import PlayerSummaryOverlay from '@/features/ending/PlayerSummaryOverlay'
@@ -25,16 +23,7 @@ export default function GameOverlays() {
     if (gameStarted) void useNetworkStore.getState().fetchOnlineData()
   }, [gameStarted])
   useEffect(() => {
-    if (booted.current) return
-    if (process.env.NODE_ENV === 'development') {
-      const preview = readStagePreview(window.location.search)
-      if (preview) {
-        booted.current = true
-        startStagePreview(preview)
-        return
-      }
-    }
-    if (!isInitRes) return
+    if (!isInitRes || booted.current) return
     booted.current = true
     if (!pendingDonation()) return
     const { setShowOverlay } = useOverlayStore.getState()
@@ -43,7 +32,6 @@ export default function GameOverlays() {
   }, [isInitRes])
   return (
     <div className="w-full h-full absolute top-0 left-0 flex items-center justify-center select-none flex-col pointer-events-none">
-      {process.env.NODE_ENV === 'development' && <DeveloperStagePicker />}
       {!isInitRes && <PreLoadAssetsOverlay />}
       {isInitRes && <>
         <NotificationOverlay />

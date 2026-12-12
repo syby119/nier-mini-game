@@ -2,7 +2,7 @@
 
 制作人员名单滚过屏幕，Pod 042 决定抢救即将被删除的数据。你接手一架小飞机，穿过弹幕，逐行击破名单上的职称和姓名。这款浏览器射击游戏以《NieR:Automata》的 E 结局为原型，支持键鼠和手柄。
 
-[本地运行](#本地运行) · [部署到 Cloudflare](#部署到-cloudflare) · [开发者选关](#跳到指定关卡) · [早期版本在线试玩](https://nier-mini-game.vercel.app/zh-hk)
+[本地运行](#本地运行) · [部署到 Cloudflare](#部署到-cloudflare) · [早期版本在线试玩](https://nier-mini-game.vercel.app/zh-hk)
 
 ![网页版游戏首页，白色花海上方显示 NieR:Automata 标题和「新遊戲」「繼續遊戲」两个选项](git_image/cover.webp)
 
@@ -66,17 +66,6 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 ## 开发与调试
 
 游戏使用 Next.js、TypeScript 和 React Three Fiber。Three.js 渲染场景，Rapier 处理碰撞，Zustand 管理游戏状态。
-
-### 跳到指定关卡
-
-用 `pnpm dev` 启动后，按 **F2** 或点击右下角的「選關」即可按制作人员名称或关卡编号选择起点。也可以收藏下列本地地址，直接复现对应场景。
-
-| 场景 | 本地入口 |
-| --- | --- |
-| 第一波，导演字幕 | [DIRECTOR](http://localhost:3000/zh-hk?stage=0) |
-| 概念美术段落 | [CONCEPT ART](http://localhost:3000/zh-hk?stage=10_1) |
-| 最终战，带支援编队和合唱 | [Yosuke Matsuda](http://localhost:3000/zh-hk?stage=final&support=1) |
-| 通关后的成绩画面 | [结算](http://localhost:3000/zh-hk?stage=end) |
 
 ### 从哪里改
 
