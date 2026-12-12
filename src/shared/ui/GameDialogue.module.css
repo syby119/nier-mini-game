@@ -333,8 +333,18 @@
   transition: opacity 180ms;
 }
 
+.messages[data-single="true"] {
+  inset: 13% 7% 39%;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+
 .messages[data-visible="false"] {
   opacity: 0;
+  pointer-events: none;
 }
 
 .message {
@@ -358,6 +368,26 @@
 .messageLines {
   display: block;
   animation: decodeMessage var(--reveal) steps(var(--letters), end) var(--delay) both;
+}
+
+.messages[data-single="true"] .message {
+  position: static;
+  flex: none;
+  width: fit-content;
+  max-width: min(100%, 38em);
+  margin: auto;
+  font-size: max(14px, calc(8 * var(--unit)));
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  opacity: .68;
+  filter: none;
+  animation: none;
+}
+
+.messages[data-single="true"] .messageLines {
+  animation-duration: min(.8s, var(--reveal));
+  animation-delay: 0s;
 }
 
 .message small {
@@ -384,6 +414,9 @@
 }
 
 @media (max-aspect-ratio: 1/1) {
+  .scene {
+    --choice-height: max(38px, 5vh);
+  }
   .messages {
     inset: 10% 5% 44%;
     display: flex;
@@ -393,8 +426,8 @@
     overscroll-behavior: contain;
     pointer-events: auto;
   }
-  .messages[data-visible="false"] {
-    pointer-events: none;
+  .messages[data-single="true"] {
+    bottom: max(39%, calc(24% + 2 * var(--choice-height) + 10px));
   }
   .message {
     position: static;
@@ -422,7 +455,7 @@
     gap: 5px;
   }
   .choice {
-    height: max(38px, 5vh);
+    height: var(--choice-height);
     font-size: 15px;
     padding-inline: 8px;
     gap: 7px;

@@ -26,7 +26,7 @@ export default function DeathMessages({ deathCount, visible }: { deathCount: num
   const count = Math.min(1 + (deathCount - 2) * 3, placements.length)
   const [messages] = useState(() => chooseDeathMessages(useNetworkStore.getState().supportMessages, count))
   return (
-    <div className={styles.messages} data-visible={visible} aria-hidden={!visible}>
+    <div className={styles.messages} data-single={messages.length === 1} data-visible={visible} aria-hidden={!visible}>
       {messages.map((message, index) => {
         // The new bilingual line occupies the foreground on the fourth death.
         const { x, y, size, opacity } = index === 1 && deathCount >= 4 ? distantMessage : placements[index]
