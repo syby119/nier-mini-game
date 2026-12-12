@@ -37,7 +37,7 @@ export default function StoryPrologue({ onFinish }: { onFinish: () => void }) {
   }, [complete, text])
 
   useEffect(() => {
-    // On small screens, follow newly wrapped lines above the skip control.
+    // Follow the current line when the story outgrows the reading area.
     const observer = new ResizeObserver(() => {
       const viewport = sheet.current
       if (viewport && viewport.scrollHeight > viewport.clientHeight) tail.current?.scrollIntoView({ block: 'nearest' })
@@ -92,7 +92,7 @@ export default function StoryPrologue({ onFinish }: { onFinish: () => void }) {
         </div>
         <div id="prologue-line" className="sr-only" role="status" aria-atomic="true">{text}</div>
       </div>
-      <OpeningSkipButton ref={skip} label={t('skip')} onClick={finish} />
     </div>
+    <OpeningSkipButton ref={skip} label={t('skip')} onClick={finish} />
   </GameDialog>
 }

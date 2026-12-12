@@ -1,25 +1,18 @@
 .skip {
   position: fixed;
   z-index: 2;
+  top: max(3.2vh, env(safe-area-inset-top));
   right: max(4.6vw, env(safe-area-inset-right));
-  bottom: max(3.2vh, env(safe-area-inset-bottom));
+  min-width: 9em;
   min-height: 44px;
   padding: 0 .45em;
   color: var(--ink);
-  background: var(--field);
-  font-size: max(12px, .63em);
+  background: transparent;
+  font-size: max(12px, calc(6 * var(--unit)));
   font-weight: 500;
   letter-spacing: .12em;
   cursor: pointer;
   touch-action: manipulation;
-}
-
-.skip[data-position="top"] {
-  top: max(3.2vh, env(safe-area-inset-top));
-  bottom: auto;
-  color: var(--ink);
-  background: transparent;
-  font-size: max(12px, calc(6 * var(--unit)));
 }
 
 .skip kbd {

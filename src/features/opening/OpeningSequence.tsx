@@ -187,7 +187,7 @@ export default function OpeningSequence({ fromSave = false, battleCanvasReady }:
     <GameDialog className={styles.opening} data-opening={scene} autoFocus aria-label={line || 'NieR:Automata'}>
       {scene === 'ending' ? <EndingCard ending="E" /> : <OpeningCredits motion={scene === 'rewind' ? 'rewind' : frozen ? 'hold' : 'roll'} />}
       {scene === 'credits' && cue === 'lead' && <EndingCard ending="C" />}
-      {canSkip && <OpeningSkipButton position="top" label={t('opening.skipToEnding')} onClick={showEnding} />}
+      {canSkip && <OpeningSkipButton label={t('opening.skipToEnding')} onClick={showEnding} />}
       {line &&
         <DialoguePage key={cue} line={line} speaker={voice?.speaker} duration={Math.min(1050, Array.from(line).length * 39)}
           allowEarlyAdvance choices={question ? [t('yes'), t('no')] : undefined} onConfirm={answer} />}
