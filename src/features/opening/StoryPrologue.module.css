@@ -58,6 +58,7 @@
   vertical-align: -.24em;
   background: currentColor;
   clip-path: polygon(50% 0, 100% 32%, 50% 100%, 0 32%);
+  animation: prompt-bob 833ms ease-in-out infinite;
 }
 
 .marker::after {
@@ -94,8 +95,20 @@
   }
 }
 
+/* At 30 fps the prompt holds for 15 frames, dips for five, and returns in five. */
+
+@keyframes prompt-bob {
+  0%, 60%, 100% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(32%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .prologue[open] {
+  .prologue[open],
+  .marker {
     animation: none;
   }
 }
