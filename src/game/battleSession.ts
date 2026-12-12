@@ -37,7 +37,7 @@ export function startShooting() {
     window.addEventListener('pagehide', saveCheckpoint)
     document.addEventListener('visibilitychange', saveWhenHidden)
   }
-  system.updateSystemInfo({ mainOverlayShowed: true, titleScreenShowed: true, currentPhase: '0' })
+  system.setCurrentPhase('0')
   system.setGameStarted(true)
 }
 

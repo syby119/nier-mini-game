@@ -1,3 +1,5 @@
+const pod042Pause = 'after_data_deletion/71_pod042_ellipsis.ogg'
+
 // Ordered Pod lines from the two spoken sequences in the ending.
 export const finaleClips = [
   'player_choice/41_pod153_pod153_to_player.ogg',
@@ -30,10 +32,10 @@ export const finaleClips = [
   'player_choice/68_pod042_in_exchange_for_all_of_your_data.ogg',
   'player_choice/69_pod042_i_will_convey_your_will_to_this_world.ogg',
   'after_data_deletion/70_pod042_all_of_your_data_has_been_deleted.ogg',
-  'after_data_deletion/71_pod042_ellipsis.ogg',
+  pod042Pause,
   'after_data_deletion/72_pod153_and_so_we_must_say_goodbye.ogg',
   'after_data_deletion/73_pod153_i_feel_as_slight_amount_of_sadness.ogg',
-  'after_data_deletion/74_pod042_ellipsis.ogg',
+  pod042Pause,
   'after_data_deletion/75_pod042_it_is_time_for_the_final_words.ogg',
   'after_data_deletion/76_pod153_affirmative.ogg',
   'after_data_deletion/77_pod042_to_all_of_you_who_spent_time_with_this_game.ogg',

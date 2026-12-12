@@ -2,9 +2,6 @@ let context: AudioContext | undefined
 let musicBus: GainNode | undefined
 export const defaultAudioVolume = .3
 let volume = defaultAudioVolume
-let customMusicActive = false
-
-function musicLevel() { return customMusicActive ? 0 : volume }
 
 export function getGameAudioContext() {
   return context ??= new AudioContext()
@@ -14,7 +11,7 @@ export function getMusicBus() {
   if (!musicBus) {
     const audio = getGameAudioContext()
     musicBus = audio.createGain()
-    musicBus.gain.value = musicLevel()
+    musicBus.gain.value = volume
     musicBus.connect(audio.destination)
   }
   return musicBus
@@ -31,13 +28,7 @@ export function rampGain(node: GainNode, level: number, seconds: number) {
 
 export function setMusicVolume(next: number) {
   volume = next
-  if (musicBus) rampGain(musicBus, musicLevel(), .025)
-}
-
-export function setCustomMusicActive(active: boolean) {
-  if (customMusicActive === active) return
-  customMusicActive = active
-  if (musicBus) rampGain(musicBus, musicLevel(), .025)
+  if (musicBus) rampGain(musicBus, volume, .025)
 }
 
 export async function loadMusicBuffer(audio: AudioContext, file: string, signal?: AbortSignal) {

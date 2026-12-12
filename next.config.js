@@ -16,10 +16,6 @@ const nextConfig = {
       headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
     }]
   },
-  env: {
-    SKIP_LOADING_ANIMATION: process.env.SKIP_LOADING_ANIMATION,
-    SKIP_TITLE_ANIMATION: process.env.SKIP_TITLE_ANIMATION,
-  },
 }
 
 module.exports = async phase => {

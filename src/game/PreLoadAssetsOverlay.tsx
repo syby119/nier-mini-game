@@ -9,9 +9,6 @@ export default function PreLoadAssetsOverlay() {
   const doneInitRes = systemInfoStore((state) => state.doneInitRes)
   const { loaded, total } = useProgress()
 
-  // Check if we should skip loading animation in development mode
-  const shouldSkipLoadingAnimation = process.env.NODE_ENV === 'development' && process.env.SKIP_LOADING_ANIMATION === 'true'
-
   const [loadBackgroundStyle, loadBackgroundStyleApi] = useSpring<{
     opacity: number
     transform: string
@@ -21,7 +18,7 @@ export default function PreLoadAssetsOverlay() {
   }))
   const radius = 120 // Circle radius
   const speed = 0.035 // Rotation speed
-  const [counterPreLoadTime, setCounterPreLoadTime] = useState<number>(shouldSkipLoadingAnimation ? 0 : 3) // Preload time, max 3 seconds
+  const [counterPreLoadTime, setCounterPreLoadTime] = useState(3)
 
   const angleRef = useRef(0) // Save current angle
   const loadRef = useRef<any>(null)
@@ -37,14 +34,7 @@ export default function PreLoadAssetsOverlay() {
     opacity: 0,
   }))
 
-  // Skip animation effect if environment variable is set
   useEffect(() => {
-    if (shouldSkipLoadingAnimation) {
-      // Immediately complete the loading process
-      doneInitRes()
-      return
-    }
-
     const timer = setInterval(() => {
       angleRef.current += speed // Update angle per frame
       if (loadRef.current) {
@@ -82,11 +72,9 @@ export default function PreLoadAssetsOverlay() {
       clearInterval(timer)
       clearInterval(updateCounter)
     }
-  }, [shouldSkipLoadingAnimation])
+  }, [loadBackgroundStyleApi, playerStyledApi])
 
   useEffect(() => {
-    if (shouldSkipLoadingAnimation) return
-
     loadBackgroundStyleApi.start({
       opacity: 1,
       config: { duration: 1000 },
@@ -96,11 +84,9 @@ export default function PreLoadAssetsOverlay() {
       config: { duration: 1000 },
       delay: 1000
     })
-  }, [shouldSkipLoadingAnimation])
+  }, [loadBackgroundStyleApi, playerStyledApi])
 
   useEffect(() => {
-    if (shouldSkipLoadingAnimation) return
-
     if (loaded === total && counterPreLoadTime <= 0) {
       loadBackgroundStyleApi.start({
         opacity: 0,
@@ -116,12 +102,7 @@ export default function PreLoadAssetsOverlay() {
         config: { duration: 1000 }
       })
     }
-  }, [total, loaded, counterPreLoadTime, shouldSkipLoadingAnimation])
-
-  // Don't render anything if we're skipping the animation
-  if (shouldSkipLoadingAnimation) {
-    return null
-  }
+  }, [total, loaded, counterPreLoadTime, doneInitRes, loadBackgroundStyleApi, playerStyledApi])
 
   return (
     <div className="w-screen h-screen flex flex-col items-center justify-center">

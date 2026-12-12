@@ -22,7 +22,6 @@ type Cue = 'lead' | 'incomingReport' | 'silence' | 'request' | 'contact' | numbe
 const firstReportAtMs = 38250
 const dialogueFadeMs = 800
 const reportDurations = [4900, 4050, 2970, 2500, 3050, 2240, 3700]
-const skipCards = process.env.NODE_ENV === 'development' && process.env.SKIP_TITLE_ANIMATION === 'true'
 
 function EndingCard({ ending }: { ending: 'C' | 'E' }) {
   return <div className={styles.card} data-ending={ending}>
@@ -33,7 +32,7 @@ function EndingCard({ ending }: { ending: 'C' | 'E' }) {
 
 export default function OpeningSequence({ fromSave = false }: { fromSave?: boolean }) {
   const t = useTranslations()
-  const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : skipCards ? 'ending' : 'prologue')
+  const [scene, setScene] = useState<Scene>(fromSave ? 'battle' : 'prologue')
   const [cue, setCue] = useState<Cue>('lead')
   const openingMusic = useRef<ReturnType<typeof playOpeningMusic>>(undefined)
   const setOverlay = useOverlayStore(state => state.setShowOverlay)
@@ -55,7 +54,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
   }, [cue, voiceIndex])
 
   useEffect(() => {
-    if (fromSave || skipCards) return
+    if (fromSave) return
     openingMusic.current = playOpeningMusic()
     return () => {
       openingMusic.current?.stop()
@@ -131,7 +130,7 @@ export default function OpeningSequence({ fromSave = false }: { fromSave?: boole
       startShooting()
       setCue('lead')
       setScene('battle')
-    }, skipCards ? 0 : 12700)
+    }, 12700)
     return () => window.clearTimeout(launch)
   }, [scene, setOverlay])
 

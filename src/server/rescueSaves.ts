@@ -5,25 +5,12 @@ export function ownSaveIds(cookies: Partial<Record<string, string>>) {
     id && (key === 'id' || key.startsWith('nier-slot-')) ? [id] : [])
 }
 
-// Both the public list and the actual draw exclude spent saves and active reservations.
 const availableDonors = `
   FROM save_donations d JOIN player_saves p ON p.id = d.source_id
   WHERE d.support_id IS NOT NULL AND d.lost_at IS NULL AND trim(p.name) <> ''
     AND (d.reserved_until IS NULL OR d.reserved_until <= unixepoch())
     AND d.source_id NOT IN (SELECT value FROM json_each(?))
 `
-
-export async function listDonors(ownIds: string[]) {
-  const db = await database()
-  const { results } = await db.prepare(`
-    WITH donors AS (SELECT DISTINCT trim(p.name) AS name ${availableDonors})
-    SELECT name FROM (
-      SELECT name FROM donors UNION ALL
-      SELECT name FROM recorded_rescue_pilots WHERE NOT EXISTS (SELECT 1 FROM donors)
-    ) ORDER BY random() LIMIT 64
-  `).bind(JSON.stringify(ownIds)).all<{ name: string }>()
-  return results
-}
 
 const reservationSeconds = 180
 const formationSize = 6

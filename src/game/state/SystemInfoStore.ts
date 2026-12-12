@@ -4,15 +4,11 @@ import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 
 interface ISystemInfo {
-  mainOverlayShowed: boolean
-  titleScreenShowed: boolean
   currentPhase: string
 }
 
 // 初始值
 const initSystemInfoValue: ISystemInfo = {
-  mainOverlayShowed: false,
-  titleScreenShowed: false,
   currentPhase: '',
 }
 
@@ -23,15 +19,13 @@ interface SystemInfoContextType {
   gameStarted: boolean
   resetSystemInfo: () => void
   setCurrentPhase: (newPhase: string) => void
-  setTitleScreenShowed: (showed: boolean) => void
   setGameStarted: (started: boolean) => void
-  updateSystemInfo: (updates: Partial<ISystemInfo>) => void
   postEffects: boolean
   setPostEffects: (value: boolean) => void
 }
 
 const systemInfoStore = create<SystemInfoContextType>()(
-  subscribeWithSelector((set, get) => ({
+  subscribeWithSelector(set => ({
     initRes: false,
     doneInitRes: () => set({ initRes: true }),
     gameStarted: false,
@@ -45,24 +39,10 @@ const systemInfoStore = create<SystemInfoContextType>()(
       PubSub.publish(enemyProjectileEvents.unbroken.reset)
       PubSub.publish('updateSceneEffectCount', 0)
     },
-    setCurrentPhase: (newPhase) =>
-      set((state) => ({
-        systemInfo: { ...state.systemInfo, currentPhase: newPhase },
-      })),
-    setTitleScreenShowed: (showed) =>
-      set((state) => ({
-        systemInfo: { ...state.systemInfo, titleScreenShowed: showed },
-      })),
+    setCurrentPhase: currentPhase => set({ systemInfo: { currentPhase } }),
     setGameStarted: (started) => set({ gameStarted: started }),
-    updateSystemInfo: (updates) =>
-      set((state) => ({
-        systemInfo: { ...state.systemInfo, ...updates },
-      })),
     postEffects: true,
-    setPostEffects: (value) =>
-      set((state) => ({
-        postEffects: value,
-      })),
+    setPostEffects: postEffects => set({ postEffects }),
   }))
 )
 

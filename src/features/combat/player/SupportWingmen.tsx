@@ -1,10 +1,11 @@
 import type { RescueFlight, RescuePilot } from '@/features/rescue/RescueFlight'
-import { useControls } from 'leva'
 import { createRef, useImperativeHandle, useMemo, useRef, type Ref, type RefObject } from 'react'
 import * as THREE from 'three'
 import { PlayerShip } from './PlayerShip'
 
 const fullCircle = 2 * Math.PI
+const wingmanCount = 6
+const orbitRadius = 0.15
 // In the 30 fps finale recording the formation turns about 10 degrees per frame.
 const orbitDegreesPerSecond = 300
 const arrivalTime = 1.1
@@ -28,29 +29,24 @@ export interface SupportFormation {
 }
 
 export default function SupportWingmen({ ref, flight }: { ref: Ref<SupportFormation>, flight: RescueFlight }) {
-  const { helpPlayerCount, centerRange, rotationSpeed } = useControls('Player', {
-    helpPlayerCount: { label: 'Other Player Count', value: 6, min: 6, max: 60, step: 1 },
-    centerRange: { label: 'Center Range', value: 0.15, min: 0.15, max: 1, step: 0.01 },
-    rotationSpeed: { label: 'Rotation Speed (°/s)', value: orbitDegreesPerSecond, min: 0, max: 690, step: 1 },
-  })
-  const wingmen = useMemo(() => Array.from({ length: helpPlayerCount }, (_, i): Wingman => ({
+  const wingmen = useMemo(() => Array.from({ length: wingmanCount }, (_, i): Wingman => ({
     state: 'waiting',
     elapsed: -firstWaveSpacing * i,
     origin: new THREE.Vector3(),
     ship: createRef<THREE.Group>(),
-  })), [helpPlayerCount, flight])
+  })), [flight])
   const phase = useRef(0)
   const arrivals = useRef(0)
 
   useImperativeHandle(ref, () => ({
     update(delta, center, heading, width, height) {
       if (!flight.ready) return
-      phase.current = (phase.current - THREE.MathUtils.degToRad(rotationSpeed) * delta) % fullCircle
+      phase.current = (phase.current - THREE.MathUtils.degToRad(orbitDegreesPerSecond) * delta) % fullCircle
       wingmen.forEach((wingman, index) => {
         const ship = wingman.ship.current
         if (!ship) return
         const angle = phase.current + fullCircle * index / wingmen.length
-        ship.position.set(centerRange * Math.cos(angle), 0, centerRange * Math.sin(angle))
+        ship.position.set(orbitRadius * Math.cos(angle), 0, orbitRadius * Math.sin(angle))
         ship.rotation.y = heading
 
         if (wingman.state !== 'ready') {
@@ -94,12 +90,12 @@ export default function SupportWingmen({ ref, flight }: { ref: Ref<SupportFormat
       ship.visible = false
       return { position, pilot: wingman.pilot }
     },
-  }), [wingmen, flight, centerRange, rotationSpeed])
+  }), [wingmen, flight])
 
   return (
     <group name="OtherPlayerContainer">
       {wingmen.map((wingman, i) => (
-        <group key={helpPlayerCount + '-' + i} ref={wingman.ship} name={'other_player_' + i} visible={false}>
+        <group key={i} ref={wingman.ship} name={'other_player_' + i} visible={false}>
           <PlayerShip />
         </group>
       ))}

@@ -16,7 +16,6 @@ import { GunPortMesh } from './GunPortMesh'
 
 export const Enemy = ({
   id,
-  type,
   initPosition,
   text,
   phase,
@@ -306,7 +305,7 @@ export const Enemy = ({
 
   useEffect(() => {
     if (cuboidSize.some((e) => e == 0)) return
-    if (type == 'DEBUG' || castCredit) return
+    if (castCredit) return
     if (enemyRef.current && textRef.current) {
       changeEnemyColliderGroup([])
       moveToInitPosition()
@@ -344,7 +343,6 @@ export const Enemy = ({
   useFixedFrameUpdate((state, delta) => {
     tempTimerRef.current.accumulativeTime += delta
     if (isPause) return
-    if (type == 'DEBUG') return
     if (!enemyRef.current || !textRef.current) return
     if (castCredit) {
       const age = castTime.current += delta

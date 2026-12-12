@@ -11,7 +11,6 @@ export enum StrongType {
 
 export interface EnemyDefinition {
   id: string
-  type?: string
   initPosition: Vector3
   spawnDelay?: number
   text: string

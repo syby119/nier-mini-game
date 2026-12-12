@@ -6,7 +6,6 @@
     "dev": "pnpm db:migrate:local && next dev",
     "build": "next build",
     "start": "pnpm dev",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit --incremental false",
     "format": "node scripts/format.mjs",
     "format:check": "node scripts/format.mjs --check",
@@ -15,16 +14,13 @@
     "deploy": "pnpm cf:build && pnpm cf:publish",
     "cf:publish": "pnpm db:migrate:remote && opennextjs-cloudflare deploy",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "db:convert": "node scripts/convert-saves.mjs"
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.21.0",
-    "@react-spring/parallax": "^9.7.5",
     "@react-spring/web": "^9.7.5",
     "@react-three/drei": "^10.0.5",
     "@react-three/fiber": "9.1.1",
-    "@react-three/postprocessing": "^3.0.4",
     "@react-three/rapier": "^2.0.0",
     "@tailwindcss/postcss": "^4.0.17",
     "@types/howler": "^2.2.12",
@@ -33,14 +29,10 @@
     "@types/react": "19.0.12",
     "@types/react-dom": "19.0.4",
     "@types/three": "^0.174.0",
-    "autoprefixer": "10.4.21",
     "howler": "^2.2.4",
-    "leva": "^0.10.0",
-    "leva-file-picker": "^1.2.3",
     "next": "15.5.29",
     "next-intl": "^4.0.2",
     "postcss": "8.5.3",
-    "postprocessing": "^6.37.2",
     "pubsub-js": "^1.9.5",
     "react": "19.1.10",
     "react-dom": "19.1.10",
@@ -48,20 +40,14 @@
     "react-use": "^17.6.0",
     "tailwindcss": "4.0.17",
     "three": "^0.174.0",
-    "three-custom-shader-material": "^6.3.1",
-    "typewriter-effect": "^2.21.0",
     "use-debounce": "^10.0.4",
     "uuid": "^11.1.0",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261209.1",
-    "r3f-perf": "^7.2.3",
     "typescript": "5.8.2",
     "wrangler": "4.173.1"
-  },
-  "resolutions": {
-    "@radix-ui/react-portal": "1.0.2"
   },
   "packageManager": "pnpm@11.24.0",
   "engines": {

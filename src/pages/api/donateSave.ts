@@ -21,6 +21,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     stats[key] = value
   }
   if (!await donateSave(id, stats)) return res.status(404).end()
-  res.setHeader('Set-Cookie', 'gameClear=1; Path=/; SameSite=Lax; Max-Age=31536000')
   return res.status(200).json({ uploaded: true })
 }

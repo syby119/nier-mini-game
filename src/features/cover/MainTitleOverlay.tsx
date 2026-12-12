@@ -91,7 +91,6 @@ export default function MainTitleOverlay() {
     api.start({
       to: { mainTitle: 0 }, config: { duration: exitDurationMs }, onRest: () => {
         const overlay = useOverlayStore.getState()
-        systemInfoStore.getState().updateSystemInfo({ mainOverlayShowed: true })
         if (resume) { startCreditsMusic(); startShooting() }
         overlay.setShowOverlay('resumeBattle', resume)
         overlay.setShowOverlay('mainTitleOverlay', false)

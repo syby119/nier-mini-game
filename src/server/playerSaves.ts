@@ -78,18 +78,16 @@ export async function saveMessage(id: string, content: string, region: string) {
   return meta.changes > 0
 }
 
-export async function donateSave(id: string, stats?: RunStats) {
+export async function donateSave(id: string, stats: RunStats) {
   const db = await database()
-  const [, saved] = await db.batch<{ name: string }>([
+  const [, receipt] = await db.batch([
     db.prepare(`
-      UPDATE player_saves SET enabled = 0, stats_json = COALESCE(?, stats_json), updated_at = ?
+      UPDATE player_saves SET enabled = 0, stats_json = ?, updated_at = ?
       WHERE id = ? AND enabled = 1
-    `).bind(stats ? JSON.stringify(stats) : null, new Date().toISOString(), id),
+    `).bind(JSON.stringify(stats), new Date().toISOString(), id),
     db.prepare(`
-      SELECT COALESCE(p.name, 'PLAYER') AS name FROM save_donations d
-      LEFT JOIN player_saves p ON p.id = d.source_id WHERE d.source_id = ?
+      SELECT 1 FROM save_donations WHERE source_id = ?
     `).bind(id),
   ])
-  const row = saved.results[0]
-  return row ? row.name || 'PLAYER' : null
+  return receipt.results.length > 0
 }

@@ -5,14 +5,11 @@ import { useOverlayStore } from '@/game/state/OverlayStore'
 import systemInfoStore from '@/game/state/SystemInfoStore'
 import { gamepadManager } from '@/shared/input/GamepadManager'
 import { useFixedFrameUpdate } from '@/shared/three/useFixedFrameUpdate'
-import { Html } from '@react-three/drei'
 import { useFrame, useGraph } from '@react-three/fiber'
 import { BallCollider, interactionGroups, RapierRigidBody, RigidBody, vec3 } from '@react-three/rapier'
-import { useControls } from 'leva'
-import { Schema } from 'leva/plugin'
 import { useTranslations } from 'next-intl'
 import PubSub from 'pubsub-js'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { PlayerMoveEffects } from '../effects/PlayerMoveEffects'
 import { PlayerOnHitExpandingRingEffect } from '../effects/PlayerOnHitEffects'
@@ -24,7 +21,10 @@ import { shootVolley } from './shootVolley'
 import { lerpAngle } from './heading'
 import { useFlightControls } from './useFlightControls'
 
-export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
+const moveSpeed = 0.6
+const shootingInterval = 0.0986
+
+export const Player = () => {
   const addNotification = useNotificationStore(state => state.addNotification)
   const setShowOverlay = useOverlayStore(state => state.setShowOverlay)
   const playerInfo = usePlayerStore(state => state.playerInfo)
@@ -35,7 +35,6 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
   const rb = useRef<RapierRigidBody>(null)
   const formation = useRef<SupportFormation>(null)
   const controls = useFlightControls()
-  const [speed, setSpeed] = useState<number>(0.6)
   const playerModel = usePlayerShip()
   const { nodes: playerNodes } = useGraph(playerModel)
   const playerHeader = playerNodes.Header as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
@@ -53,44 +52,17 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
   const isPlayerOnHit = useRef<boolean>(false)
   const playerInvincibilityTimeAccumulatedTime = useRef<number>(0)
   const playerOnHitColorReturnNormal = useRef<boolean>(false)
-  const [shootingInterval, setShootingInterval] = useState<number>(0.0986)
   const disableMove = useRef<boolean>(false)
   const resetPlayerPositionRef = useRef<boolean>(false)
   const playAudio = useAudioStore(state => state.play)
   const t = useTranslations()
   const isPaused = useGamePauseStore(state => state.isPaused)
 
-  const playerOptions = useCallback(() => {
-    const value: Schema = {
-      moveSpeed: {
-        label: 'Move Speed',
-        value: speed,
-        min: 0,
-        max: 2,
-        onChange: (v) => {
-          setSpeed(v)
-        }
-      },
-      shootingInterval: {
-        label: 'Shooting Interval',
-        value: shootingInterval,
-        min: 0,
-        max: 1,
-        onChange: (v) => {
-          setShootingInterval(v)
-        }
-      }
-    }
-    return value
-  }, [])
-  useControls('Player', playerOptions)
-
-
   const playerEffectsSpawnTime = useRef(0)
 
   useFixedFrameUpdate((state, delta) => {
     if (isPaused || playerInfo.playerHealth <= 0 || disableMove.current || !rb.current || !player.current) return
-    const moving = controls.move(state, rb.current, player.current, speed)
+    const moving = controls.move(state, rb.current, player.current, moveSpeed)
 
     //如果玩家被击中
     if (isPlayerOnHit.current) {
@@ -144,7 +116,7 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
 
     if (controls.isFiring() && wait <= remaining) {
       playAudio('playerShot')
-      if (wait === 0 || !support || interval === 0) wait = remaining
+      if (wait === 0 || !support) wait = remaining
       // Sample each volley at its scheduled instant, including when a frame spans two volleys.
       do {
         remaining -= wait
@@ -155,7 +127,7 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
         addCombatStats({ shootCount: 1 })
         shootVolley(shotCenter, shotHeading, support, remaining)
         wait = interval
-      } while (interval > 0 && wait <= remaining)
+      } while (wait <= remaining)
     }
     shotCooldown.current = Math.max(0, wait - remaining)
     if (remaining > 0) support?.update(remaining, center, heading, viewport.width, viewport.height)
@@ -305,16 +277,6 @@ export const Player = ({ showHitControls }: { showHitControls: boolean }) => {
             args={[playerOnHitExpandingRingHitBoxSize]} // 动态调整球体碰撞体的半径
           />
           <PlayerOnHitExpandingRingEffect />
-          {process.env.NODE_ENV === 'development' && showHitControls && <Html>
-            <button className="text-white top-5 absolute" onClick={onHit}>
-              OnHIt
-            </button>
-            <button className="text-white top-10 absolute" onClick={() => {
-              console.log(playerInfo)
-            }}>
-              get player
-            </button>
-          </Html>}
         </group>
         {playerInfo.rescueFlight && playerInfo.playerHealth > 0 &&
           <SupportWingmen ref={formation} flight={playerInfo.rescueFlight} />}

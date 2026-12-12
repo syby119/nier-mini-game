@@ -94,12 +94,11 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 pnpm exec wrangler d1 execute DB --local --command "SELECT enabled, COUNT(*) FROM player_saves GROUP BY enabled"
 ```
 
-**迁移已有社区数据**　旧版本使用服务端的 `.nier-saves/` 目录，或 MongoDB 的 `nier.player` 集合。先备份旧数据。使用 MongoDB 时，用 `mongoexport` 导出这个集合的默认 JSON Lines 文件。以下转换命令按数据来源选一条执行，生成的 SQL 含匿名存档凭据，请留在 Git 忽略的 `.wrangler/` 目录中。
+**迁移已有社区数据**　从旧版 `.nier-saves/` 或 MongoDB 导入历史记录时，先备份原始数据，再从 Git 历史取出对应的转换器。MongoDB 可用 `mongoexport` 导出 `nier.player` 集合。转换器接受存档目录或 JSON Lines 文件，生成的 SQL 含存档凭据，应保存在 Git 忽略的 `.wrangler/` 目录。
 
 ```sh
-pnpm db:convert .nier-saves .wrangler/legacy-saves.sql
-# 或读取 MongoDB 导出文件
-pnpm db:convert /path/to/player.ndjson .wrangler/legacy-saves.sql
+git worktree add --detach ../nier-save-import f4649c2
+node ../nier-save-import/scripts/convert-saves.mjs /path/to/legacy-saves .wrangler/legacy-saves.sql
 ```
 
 先运行 `pnpm db:migrate:local`，再执行 `pnpm exec wrangler d1 execute DB --local --file .wrangler/legacy-saves.sql` 核对记录。正式切换前，暂停旧服务写入，将最终备份转换为新文件 `.wrangler/final-saves.sql`。填写远端数据库 UUID，运行以下命令并核对数量后发布。转换器保留旧凭据、留言、捐档状态和时间戳，重复导入会保留目标库中已有的记录。
