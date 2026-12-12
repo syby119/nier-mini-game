@@ -4,7 +4,9 @@ export interface EndingSave {
   name: string
   content: string
   region: string
+  // Points earned from enemies. Older saves have no running score after penalties.
   points: number
+  score?: number
   playerTime: number
   deathCount: number
   shootCount: number

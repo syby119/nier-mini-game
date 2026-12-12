@@ -23,12 +23,17 @@ function count(value?: number) {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0
 }
 
-export function runScore(stats: Pick<EndingSave, 'points' | 'onHitCount' | 'supportSavesLost' | 'retryCount'>) {
+export function scoreAfterHits(balance: number, bodyHits = 0, supportSavesLost = 0) {
+  return Math.max(0, balance - bodyHits * scorePenalties.bodyHit - supportSavesLost * scorePenalties.supportSave)
+}
+
+export function runScore(stats: Pick<EndingSave, 'score' | 'points' | 'onHitCount' | 'supportSavesLost' | 'retryCount'>) {
+  if (stats.score != null) return count(stats.score)
+  // Older saves only have totals, so use the scoring rule in effect when they were written.
   const points = count(stats.points)
   const hits = count(stats.onHitCount)
-  // Preserve scores for completed saves from before hits and support losses were counted separately.
   if (stats.supportSavesLost == null) return Math.max(0, points - hits - count(stats.retryCount))
-  return Math.max(0, points - hits * scorePenalties.bodyHit - count(stats.supportSavesLost) * scorePenalties.supportSave)
+  return scoreAfterHits(points, hits, count(stats.supportSavesLost))
 }
 
 export function formatPlayTime(seconds: number) {
@@ -84,7 +89,7 @@ export function loadProfiles(): ProfileHistory[] {
   runKeys.forEach(key => {
     const profile = profiles.get(profileIdForRun(key))
     const run = profile && (pendingRuns.get(key) || read<RunRecord>(key))
-    if (profile && run) profile.runs.push(run)
+    if (profile && run) profile.runs.push({ ...run, score: count(run.score) })
   })
   profiles.forEach(p => p.runs.sort((a, b) => b.startedAt - a.startedAt))
   return Array.from(profiles.values()).sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))

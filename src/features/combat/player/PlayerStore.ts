@@ -1,4 +1,5 @@
 import { RescueFlight } from '@/features/rescue/RescueFlight'
+import { scoreAfterHits } from '@/features/saves/profileSaves'
 import type { EndingSave } from '@/features/saves/saveTypes'
 import systemInfoStore from '@/game/state/SystemInfoStore'
 import PubSub from 'pubsub-js'
@@ -11,7 +12,7 @@ interface PlayerInfo {
   rescueFlight?: RescueFlight
 }
 
-type ActiveRun = EndingSave & { supportSavesLost: number }
+type ActiveRun = EndingSave & { score: number, supportSavesLost: number }
 
 interface PlayerStore {
   playerInfo: PlayerInfo
@@ -23,7 +24,7 @@ interface PlayerStore {
   setPlayerToDeath: () => void
   addCombatStats: (delta: Partial<Record<CombatCounter, number>>) => void
   respawnPlayer: () => void
-  setPlayerShareInfo: (newShareInfo: Partial<ActiveRun>) => void
+  setPlayerShareInfo: (newShareInfo: Partial<Omit<ActiveRun, CombatCounter | 'score'>>) => void
 }
 
 type CombatCounter = 'points' | 'enemiesDefeated' | 'shootCount' | 'shootHitCount' | 'onHitCount' | 'supportSavesLost'
@@ -40,6 +41,7 @@ const initShareValue: ActiveRun = {
   content: '',
   region: '',
   points: 0,
+  score: 0,
   enemiesDefeated: 0,
   playerTime: 0,
   deathCount: 0,
@@ -115,6 +117,7 @@ const usePlayerStore = create<PlayerStore>()(
       set(state => {
         const stats = { ...state.playerShareInfo }
         for (const key of Object.keys(delta) as CombatCounter[]) stats[key] += delta[key]!
+        stats.score = scoreAfterHits(stats.score + (delta.points ?? 0), delta.onHitCount, delta.supportSavesLost)
         return { playerShareInfo: stats }
       })
     },
