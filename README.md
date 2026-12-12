@@ -105,7 +105,7 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 
 `save_donations` 记录捐档凭据、支援档 ID 和损失状态。零分档只保留用于确认重试的凭据。`recorded_rescue_pilots` 预置了 11 名实录飞行员，可在真实支援档不足时补位。
 
-死亡时从服务器抽取有署名的留言。`support_message_catalog` 保存 22 条有实机出处的留言和 1,080 条由原版三段选词组成的鼓励留言。中文、日语和英语组合各 360 条，每条组合都有固定生成的玩家式 ID。D1 将这些合成玩家的 `score` 统一标为 `-1`，实机留言作者的未知分数留空。网页把外语原文放在上方，繁中译文放在下方。中文原文只显示一行。本次游戏已收到的留言在断网后仍可显示，首次离线时直接进入重试选择。[原版日英选词](https://github.com/nyorem/NierAutomataTextDump/blob/a6ac1c0b2cc217dad123517e58fd1854cecf7453/data/txtmess/txt_support.tmd.txt) · [实机留言画面](https://steamcommunity.com/sharedfiles/filedetails/?id=3787114822)
+死亡时从服务器抽取有署名的留言。`support_message_catalog` 保存 22 条有实机出处的留言和 1,080 条由原版三段选词组成的鼓励留言。中文、日语和英语组合各 360 条，每条组合都有固定生成的玩家式 ID。D1 将实机留言作者和合成署名的 `score` 都标为 `-1`。同名玩家的实际成绩由各自的存档记录。网页把外语原文放在上方，繁中译文放在下方。中文原文只显示一行。本次游戏已收到的留言在断网后仍可显示，首次离线时直接进入重试选择。[原版日英选词](https://github.com/nyorem/NierAutomataTextDump/blob/a6ac1c0b2cc217dad123517e58fd1854cecf7453/data/txtmess/txt_support.tmd.txt) · [实机留言画面](https://steamcommunity.com/sharedfiles/filedetails/?id=3787114822)
 
 玩家提交留言或导入旧档时，D1 会按原文查找已有的译文，并写入 `player_saves.content_zh`。旧档中的外语自由文本可以随导入记录附上 `language` 和 `translation`。单独校译时，将原文、语种和繁中译文写入 `support_message_translations`，已有的同文留言也会一并补齐。待补译的外语原文保留在存档里，译文齐全后才进入抽选。
 
