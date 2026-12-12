@@ -64,13 +64,13 @@
 }
 
 .card h1 {
-  top: 47.5%;
+  top: calc(50% - 2.5% * var(--game-display-scale, 1));
   font-size: max(14px, calc(18.5 * var(--unit)));
   letter-spacing: .225em;
 }
 
 .card p {
-  top: 53.05%;
+  top: calc(50% + 3.05% * var(--game-display-scale, 1));
   font-size: max(9px, calc(10.6 * var(--unit)));
   letter-spacing: .24em;
   animation: subtitle 8.62s linear var(--card-delay) both;
