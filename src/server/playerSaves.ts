@@ -28,7 +28,12 @@ export function saveCookieName(profileId: unknown): string | null {
 export async function listRankings() {
   const db = await database()
   const { results } = await db.prepare(`
-    SELECT name, score FROM player_saves WHERE score > 0 ORDER BY score DESC, id
+    SELECT name, score FROM (
+      SELECT id, name, score FROM player_saves WHERE score >= 0
+      UNION ALL
+      SELECT source_id AS id, zero_score_name AS name, 0 AS score
+      FROM save_donations WHERE zero_score_name IS NOT NULL
+    ) ORDER BY score DESC, id
   `).all<{ name: string, score: number }>()
   return results
 }
