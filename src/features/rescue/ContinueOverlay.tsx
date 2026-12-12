@@ -37,7 +37,8 @@ export default function ContinueOverlay() {
   const setShowOverlay = useOverlayStore(state => state.setShowOverlay)
   const question = questions[(deathCount - 1) % questions.length]
   const isDialogue = stage === 'question' || stage === 'offer' || stage === 'accept'
-  const hasMessages = deathCount >= 2 && stage !== 'burst' && stage !== 'received'
+  const receivedMessages = useNetworkStore(state => state.supportMessages.length > 0)
+  const hasMessages = receivedMessages && deathCount >= 2 && stage !== 'burst' && stage !== 'received'
 
   useEffect(() => {
     const network = useNetworkStore.getState()
@@ -53,7 +54,8 @@ export default function ContinueOverlay() {
     if (stage === 'burst') {
       timer = window.setTimeout(() => {
         systemInfoStore.getState().resetSystemInfo()
-        setStage(deathCount === 2 ? 'received' : 'question')
+        const received = useNetworkStore.getState().supportMessages.length > 0
+        setStage(deathCount === 2 && received ? 'received' : 'question')
       }, 650)
     } else if (stage === 'received') {
       timer = window.setTimeout(() => setStage('question'), 3000)

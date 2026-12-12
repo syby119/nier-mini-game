@@ -1,12 +1,6 @@
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
-import { isSupportMessageText } from './supportMessageText'
-
-export interface SupportMessage {
-  name: string
-  content: string
-  region?: string
-}
+import type { SupportMessage } from './supportMessageText'
 
 interface OnlineResult { name: string; score: number }
 
@@ -41,9 +35,7 @@ export const useNetworkStore = create<NetworkStore>()(
             readList<SupportMessage>('/api/getContent'),
           ])
           if (scores.status === 'fulfilled') set({ onlineData: scores.value })
-          if (messages.status === 'fulfilled') {
-            set({ supportMessages: messages.value.filter(row => isSupportMessageText(row?.content)) })
-          }
+          if (messages.status === 'fulfilled') set({ supportMessages: messages.value })
           set({ isConnectedToNetwork: scores.status === 'fulfilled' && messages.status === 'fulfilled' })
         } finally {
           loading = false

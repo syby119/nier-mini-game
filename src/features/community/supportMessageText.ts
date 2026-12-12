@@ -1,3 +1,11 @@
+export interface SupportMessage {
+  name: string
+  content: string
+  region?: string
+  language?: string | null
+  translation?: string | null
+}
+
 const separators = new RegExp('[\\s\\p{P}\\p{Cf}]+', 'gu')
 const placeholder = /^(?:([a-z])\1{2,}|(?:test|testing|測試|测试)\d*)$/i
 

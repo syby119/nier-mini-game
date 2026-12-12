@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { originalMessageLanguage } from '../src/server/messageLanguage.mjs'
 
 async function readRecords(source) {
   if ((await stat(source)).isDirectory()) {
@@ -32,13 +33,23 @@ function quote(text) {
 function insert(row) {
   if (!row?.id || typeof row.id !== 'string' || typeof row.enable !== 'boolean' ||
     typeof row.name !== 'string' || !Number.isSafeInteger(row.score)) throw new Error('Invalid save identity, state, name or score')
+  const content = row.content ?? ''
+  const translated = row.translation?.trim()
+  const detected = originalMessageLanguage(content)
+  const language = row.language?.trim() || (translated && detected === 'zh' ? 'und' : detected) || (translated ? 'und' : null)
+  const translation = language && /^(zh(?:-|$)|zxx$)/i.test(language) ? null : translated
   const values = [
-    quote(row.id), row.enable ? 1 : 0, quote(row.name), row.score, quote(row.content ?? ''), quote(row.region ?? ''),
+    quote(row.id), row.enable ? 1 : 0, quote(row.name), row.score, quote(content), quote(row.region ?? ''),
+    language ? quote(language) : 'NULL', translation ? quote(translation) : 'NULL',
     row.stats == null ? 'NULL' : quote(JSON.stringify(row.stats)),
     quote(timestamp(row.createdAt ?? row.updatedAt)), quote(timestamp(row.updatedAt ?? row.createdAt)),
   ]
-  return 'INSERT INTO player_saves (id, enabled, name, score, content, region, stats_json, created_at, updated_at) VALUES (' +
+  const save = 'INSERT INTO player_saves (id, enabled, name, score, content, region, content_language, content_zh, stats_json, created_at, updated_at) VALUES (' +
     values.join(', ') + ') ON CONFLICT(id) DO NOTHING;'
+  if (!content.trim() || !translation) return save
+  // A second import can supply a missing translation without replacing the player's save.
+  return 'INSERT INTO support_message_translations (content, language, translation) VALUES (' +
+    [content, language, translation].map(quote).join(', ') + ') ON CONFLICT DO NOTHING;\n' + save
 }
 
 async function main() {

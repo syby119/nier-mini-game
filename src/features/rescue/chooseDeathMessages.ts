@@ -1,23 +1,20 @@
-type SignedMessage = { name: string, content: string, region?: string }
+import type { SupportMessage } from '@/features/community/supportMessageText'
 
-export function chooseDeathMessages<T extends SignedMessage>(online: readonly T[], recorded: readonly T[], count: number) {
-  const chosen: T[] = []
+export function chooseDeathMessages(pool: readonly SupportMessage[], count: number) {
+  const chosen: SupportMessage[] = []
   const seen = new Set<string>()
-  for (const pool of [online, recorded]) {
-    if (chosen.length >= count) break
-    const remaining = [...pool]
-    while (remaining.length && chosen.length < count) {
-      const index = Math.floor(Math.random() * remaining.length)
-      const message = remaining[index]
-      remaining[index] = remaining[remaining.length - 1]
-      remaining.pop()
+  const remaining = [...pool]
+  while (remaining.length && chosen.length < count) {
+    const index = Math.floor(Math.random() * remaining.length)
+    const message = remaining[index]
+    remaining[index] = remaining[remaining.length - 1]
+    remaining.pop()
 
-      if (!message.name?.trim()) continue
-      const key = JSON.stringify([message.name, message.content, message.region || ''])
-      if (seen.has(key)) continue
-      seen.add(key)
-      chosen.push(message)
-    }
+    if (!message.name?.trim()) continue
+    const key = JSON.stringify([message.name, message.content, message.region || ''])
+    if (seen.has(key)) continue
+    seen.add(key)
+    chosen.push(message)
   }
   return chosen
 }

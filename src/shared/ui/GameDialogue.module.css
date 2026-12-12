@@ -339,19 +339,23 @@
 
 .message {
   position: absolute;
+  left: var(--x);
   width: max-content;
-  max-width: none;
+  max-width: min(66vw, calc(330 * var(--unit)));
   margin: 0;
   color: #deded9;
-  white-space: nowrap;
-  line-height: 1.45;
+  font-size: calc(var(--size) * var(--unit));
+  opacity: var(--opacity);
+  filter: var(--blur);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
   text-align: center;
   font-weight: 500;
   letter-spacing: .08em;
   animation: drift 55s linear both;
 }
 
-.message span {
+.messageLines {
   display: block;
   animation: decodeMessage var(--reveal) steps(var(--letters), end) var(--delay) both;
 }
@@ -363,10 +367,10 @@
 
 @keyframes drift {
   from {
-    transform: translate(-50%, -50%);
+    transform: translate(clamp(calc(2vw - var(--x)), -50%, calc(98vw - var(--x) - 100%)), -50%);
   }
   to {
-    transform: translate(calc(-50% + 8 * var(--unit)), calc(-50% - 7 * var(--unit)));
+    transform: translate(clamp(calc(2vw - var(--x)), calc(-50% + 8 * var(--unit)), calc(98vw - var(--x) - 100%)), calc(-50% - 7 * var(--unit)));
   }
 }
 
@@ -380,6 +384,28 @@
 }
 
 @media (max-aspect-ratio: 1/1) {
+  .messages {
+    inset: 10% 5% 44%;
+    display: flex;
+    flex-direction: column;
+    gap: .85em;
+    overflow: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+  }
+  .messages[data-visible="false"] {
+    pointer-events: none;
+  }
+  .message {
+    position: static;
+    width: 100%;
+    max-width: none;
+    opacity: .88;
+    filter: none;
+    font-size: clamp(12px, 3.4vw, 18px);
+    text-align: left;
+    animation: none;
+  }
   .band {
     height: 23%;
   }

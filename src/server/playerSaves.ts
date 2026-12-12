@@ -1,5 +1,6 @@
-import { isSupportMessageText } from '@/features/community/supportMessageText'
+import { isSupportMessageText, type SupportMessage } from '@/features/community/supportMessageText'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
+import { originalMessageLanguage } from './messageLanguage.mjs'
 
 export interface RunStats {
   playerTime: number
@@ -42,8 +43,13 @@ export async function listRankings(ownId?: string) {
 export async function listSupportMessages() {
   const db = await database()
   const { results } = await db.prepare(`
-    SELECT name, content, region, NULL AS language, NULL AS translation
-    FROM player_saves WHERE content <> '' AND trim(name) <> ''
+    SELECT name, content, region, content_language AS language,
+           CASE WHEN lower(content_language) = 'zh' OR lower(content_language) LIKE 'zh-%' OR content_language = 'zxx'
+                THEN NULL ELSE content_zh END AS translation
+    FROM player_saves WHERE content <> '' AND trim(name) <> '' AND (
+      lower(content_language) = 'zh' OR lower(content_language) LIKE 'zh-%' OR content_language = 'zxx'
+      OR trim(coalesce(content_zh, '')) <> ''
+    )
     UNION ALL
     SELECT name, content, region, language, translation FROM support_message_catalog
     WHERE source_kind = 'gameplay'
@@ -52,7 +58,7 @@ export async function listSupportMessages() {
       SELECT name, content, region, language, translation FROM support_message_catalog
       WHERE source_kind = 'composed' ORDER BY random() LIMIT 13
     )
-  `).all<MessageRow>()
+  `).all<SupportMessage>()
   return results.filter(row => isSupportMessageText(row.content))
 }
 
@@ -71,8 +77,11 @@ export async function saveScore(id: string, name: string, score: number) {
 export async function saveMessage(id: string, content: string, region: string) {
   const db = await database()
   const { meta } = await db.prepare(`
-    UPDATE player_saves SET content = ?, region = ?, updated_at = ? WHERE id = ? AND enabled = 1
-  `).bind(content, region, new Date().toISOString(), id).run()
+    UPDATE player_saves SET content = ?1, region = ?2, updated_at = ?4,
+      content_language = CASE WHEN content = ?1 THEN coalesce(content_language, ?3) ELSE ?3 END,
+      content_zh = CASE WHEN content = ?1 THEN content_zh END
+    WHERE id = ?5 AND enabled = 1
+  `).bind(content, region, originalMessageLanguage(content), new Date().toISOString(), id).run()
   return meta.changes > 0
 }
 

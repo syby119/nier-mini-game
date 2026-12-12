@@ -1,4 +1,3 @@
-import { gameplaySupportMessages } from '@/features/community/gameplaySupportMessages'
 import { useNetworkStore } from '@/features/community/NetworkStore'
 import styles from '@/shared/ui/GameDialogue.module.css'
 import { CSSProperties, useState } from 'react'
@@ -25,24 +24,26 @@ const distantMessage = { x: 31, y: 24, size: 5.8, opacity: .27 }
 
 export default function DeathMessages({ deathCount, visible }: { deathCount: number, visible: boolean }) {
   const count = Math.min(1 + (deathCount - 2) * 3, placements.length)
-  const [messages] = useState(() => chooseDeathMessages(useNetworkStore.getState().supportMessages, gameplaySupportMessages, count))
+  const [messages] = useState(() => chooseDeathMessages(useNetworkStore.getState().supportMessages, count))
   return (
-    <div className={styles.messages} data-visible={visible} aria-hidden="true">
+    <div className={styles.messages} data-visible={visible} aria-hidden={!visible}>
       {messages.map((message, index) => {
         // The new bilingual line occupies the foreground on the fourth death.
         const { x, y, size, opacity } = index === 1 && deathCount >= 4 ? distantMessage : placements[index]
         const text = [message.name, '“' + message.content + '”', message.region].filter(Boolean).join('  ')
-        const translation = 'translation' in message ? message.translation : undefined
         const style = {
-          left: x + '%', top: y + '%', fontSize: 'calc(' + size + ' * var(--unit))', opacity,
-          filter: size < 7 ? 'blur(calc(.28 * var(--unit)))' : undefined,
+          '--x': x + 'vw', top: y + '%', '--size': size, '--opacity': opacity,
+          '--blur': size < 7 ? 'blur(calc(.28 * var(--unit)))' : 'none',
           '--delay': (.8 + (index % 5) * .46) + 's',
           '--reveal': Math.min(5.5, Array.from(text).length * .045) + 's',
           '--letters': Math.max(1, Array.from(text).length),
         } as CSSProperties
         return (
           <p key={index + text} className={styles.message} style={style}>
-            <span>{text}{typeof translation === 'string' && <small>{translation}</small>}</span>
+            <span className={styles.messageLines}>
+              <span lang={message.language || undefined}>{text}</span>
+              {message.translation && <small lang="zh-Hant">{message.translation}</small>}
+            </span>
           </p>
         )
       })}

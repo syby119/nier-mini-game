@@ -84,7 +84,9 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 
 排行榜成绩和玩家留言保存在 D1 的 `player_saves` 表。每个存档用独立 Cookie 关联自己的上传记录。`save_donations` 记录捐档凭据、支援档 ID 和损失状态。零分档只保留用于确认重试的凭据。玩家的选档、每局历史和累计统计保存在浏览器中，确认捐档时才会上传该局统计。切换到新的域名时，原域名的浏览器存档和 Cookie 无法自动带过去。沿用原域名和 HTTPS 可以保留这两项关联。
 
-死亡时优先从 D1 抽取有署名的留言。迁移会向 `support_message_catalog` 写入 16 条有实机出处的原留言，以及 1,080 条由原版三段选词组成的鼓励留言。中文、日语和英语组合各 360 条，每条组合都有固定生成的玩家式 ID。实机原句保留画面中的玩家名和地区，断网时也可抽到。这些词库记录只用于留言展示。[原版日英选词](https://github.com/nyorem/NierAutomataTextDump/blob/a6ac1c0b2cc217dad123517e58fd1854cecf7453/data/txtmess/txt_support.tmd.txt) · [实机留言画面](https://steamcommunity.com/sharedfiles/filedetails/?id=3787114822)
+死亡时从服务器抽取有署名的留言。`support_message_catalog` 保存 22 条有实机出处的留言和 1,080 条由原版三段选词组成的鼓励留言。中文、日语和英语组合各 360 条，每条组合都有固定生成的玩家式 ID。网页把外语原文放在上方，繁中译文放在下方。中文原文只显示一行。本次游戏已收到的留言在断网后仍可显示，首次离线时直接进入重试选择。[原版日英选词](https://github.com/nyorem/NierAutomataTextDump/blob/a6ac1c0b2cc217dad123517e58fd1854cecf7453/data/txtmess/txt_support.tmd.txt) · [实机留言画面](https://steamcommunity.com/sharedfiles/filedetails/?id=3787114822)
+
+玩家提交留言或导入旧档时，D1 会按原文查找已有的译文，并写入 `player_saves.content_zh`。旧档中的外语自由文本可以随导入记录附上 `language` 和 `translation`。单独校译时，将原文、语种和繁中译文写入 `support_message_translations`，已有的同文留言也会一并补齐。待补译的外语原文保留在存档里，译文齐全后才进入抽选。
 
 `pnpm dev` 和 `pnpm preview` 自动应用本地迁移。可以用下面的命令查看当前数据库的记录数。
 
