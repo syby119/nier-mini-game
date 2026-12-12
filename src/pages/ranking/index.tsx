@@ -1,26 +1,15 @@
 import { listRankings } from '@/server/playerSaves'
 import { PixelArtUser } from '@/shared/ui/PixelArtUser'
-import { getCloudflareContext } from '@opennextjs/cloudflare'
 import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
-import { timingSafeEqual } from 'node:crypto'
 import styles from './Rankings.module.css'
 
 type Props = { rankings: Awaited<ReturnType<typeof listRankings>> }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
-  res.setHeader('Cache-Control', 'private, no-store')
-  res.setHeader('Referrer-Policy', 'no-referrer')
+export const getServerSideProps: GetServerSideProps<Props> = async ({ res }) => {
+  res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
-
-  const { env } = await getCloudflareContext({ async: true })
-  const segments = params?.key
-  if (!env.LEADERBOARD_KEY || !Array.isArray(segments) || segments.length !== 1) return { notFound: true }
-  const expected = Buffer.from(env.LEADERBOARD_KEY)
-  const supplied = Buffer.from(segments[0])
-  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return { notFound: true }
-
-  return { props: { rankings: await listRankings(env.DB) } }
+  return { props: { rankings: await listRankings() } }
 }
 
 export default function Rankings({ rankings }: Props) {

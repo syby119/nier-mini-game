@@ -55,8 +55,6 @@ OpenNext 将 Next.js 页面和游戏 API 打包到同一个 Worker。图片、�
 
 **本地预览**　在仓库根目录运行 `pnpm preview`，打开终端显示的地址并进入 `/zh-hk`。该命令应用本地数据库迁移、构建游戏，再用 Cloudflare 的运行时启动预览。本地数据位于 `.wrangler/state/`，开发和预览可在同一目录共享。日常改游戏仍可使用支持热更新的 `pnpm dev`。
 
-**私有排行榜**　站主可以通过 `/archive/<密钥>` 查看所有正分成绩。用 `node -p "require('node:crypto').randomBytes(32).toString('base64url')"` 生成随机密钥。本地将它写入受 Git 忽略的 `.dev.vars`，格式为 `LEADERBOARD_KEY=密钥`。线上使用 `pnpm exec wrangler secret put LEADERBOARD_KEY` 设置 Worker 密钥。持有完整网址即可查看，轮换密钥后旧链接失效。[Cloudflare Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
-
 Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Worker，请在 WSL2 的项目副本里执行 `pnpm install --frozen-lockfile`，让 Wrangler 安装 Linux 运行时。
 
 **首次上线**
@@ -80,7 +78,7 @@ Windows 原生环境可以运行 `pnpm dev`。如果用 WSL2 构建或预览 Wor
 | 飞机、弹幕、字幕敌人与检查点 | [combat/](src/features/combat/)、[波次配置](src/features/combat/enemies/waves/) |
 | 音乐循环、合唱切换与 Pod 配音 | [audio/](src/features/audio/) |
 | 游玩记录、死亡重试与结局 | [对局生命周期](src/game/battleSession.ts)、[saves/](src/features/saves/)、[rescue/](src/features/rescue/)、[ending/](src/features/ending/) |
-| 私有排行榜、留言与存档上传 | [排行榜页面](src/pages/archive/)、[community/](src/features/community/)、[API 路由](src/pages/api/)、[服务端存储](src/server/playerSaves.ts) |
+| 成绩、留言与存档上传 | [community/](src/features/community/)、[API 路由](src/pages/api/)、[服务端存储](src/server/playerSaves.ts) |
 
 ### 社区数据
 

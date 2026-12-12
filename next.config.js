@@ -7,6 +7,9 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [{ source: '/zh-hk/ranking', destination: '/ranking', permanent: false }]
+  },
   async headers() {
     return [{
       source: '/api/:path*',

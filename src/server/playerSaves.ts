@@ -25,7 +25,8 @@ export function saveCookieName(profileId: unknown): string | null {
   return 'nier-slot-' + profileId
 }
 
-export async function listRankings(db: CloudflareEnv['DB']) {
+export async function listRankings() {
+  const db = await database()
   const { results } = await db.prepare(`
     SELECT name, score FROM player_saves WHERE score > 0 ORDER BY score DESC, id
   `).all<{ name: string, score: number }>()
