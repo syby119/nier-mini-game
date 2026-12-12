@@ -14,9 +14,9 @@
 
 *向《NieR:Automata》的 E 结局致敬。*
 
-[在线游玩](https://nier-mini-game.syby119.workers.dev/zh-hk) · [成绩排行榜](https://nier-mini-game.syby119.workers.dev/ranking)
-
 ## 开始游戏
+
+[在线游玩](https://nier-mini-game.syby119.workers.dev/zh-hk) · [成绩排行榜](https://nier-mini-game.syby119.workers.dev/ranking)
 
 界面与字幕使用繁体中文，Pod 对白为日语原声。
 
