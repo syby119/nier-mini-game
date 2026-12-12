@@ -2,7 +2,7 @@
 
 在《NieR:Automata》的 E 结局中，制作人员名单变成了弹幕战场。你驾驶一架小飞机，击破迎面而来的职称和姓名。陷入苦战时，其他玩家的留言和援机也会出现在屏幕上。网页版使用繁体中文界面与字幕，保留了 Pod 的日语配音。
 
-[在线游玩](https://nier-mini-game.syby119.workers.dev/zh-hk)
+[在线游玩](https://nier-mini-game.syby119.workers.dev/zh-hk) · [成绩排行榜](https://nier-mini-game.syby119.workers.dev/ranking)
 
 ## 开始游戏
 
