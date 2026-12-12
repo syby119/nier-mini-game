@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "nier-community",
-      // Set database_id to the UUID from wrangler d1 create before the first remote migration.
+      "database_id": "c3176133-d13d-4f5a-b781-29552949557e",
       "migrations_dir": "migrations"
     }
   ],
